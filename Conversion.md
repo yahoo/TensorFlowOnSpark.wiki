@@ -1,7 +1,7 @@
 ## Conversion Guide
 
 The process of converting an existing TensorFlow application is fairly simple.  
-We have included several sample TensorFlow applications in repo to 
+We have included several sample TensorFlow applications in this repo to 
 illustrate the conversion steps. 
 - [MNIST](../blob/master/examples/mnist)
 - [CIFAR10](../blob/master/examples/cifar10)
@@ -12,8 +12,7 @@ We highlight the main points below.
 
 ### 1. Add PySpark and TensorFlowOnSpark imports
 
-Every TensorFlow application will have a file containing a `main()` function and a call to `tf.app.run()`.  
-In that file, please add the following imports:
+Every TensorFlow application will have a file containing a `main()` function and a call to `tf.app.run()`.  In that file, please add the following imports:
 
 ```python
 from pyspark.context import SparkContext
@@ -57,9 +56,10 @@ if __name__ == '__main__':
 ### 4. Replace the `tf.train.Server()` with `TFNode.start_cluster_server()`
 
 In distributed TensorFlow apps, there is typically code that:
-1. extracts the addresses for the `ps` and `worker` nodes from the command line args
-2. creates a cluster spec
-3. starts the TensorFlow server.
+  1. extracts the addresses for the `ps` and `worker` nodes from the command line args
+  2. creates a cluster spec
+  3. starts the TensorFlow server
+
 These can all be replaced as follows.
 
 ```python
@@ -84,11 +84,11 @@ tf.app.flags.DEFINE_integer('num_gpus', 1, 'Number of GPUs per node.')
 tf.app.flags.DEFINE_boolean('rdma', False, 'Use RDMA between GPUs')
 ```
 
-Note: while these are required for the `TFNode.start_cluster_server()` function, your code must still be written specifically to leverage multiple GPUs (e.g. see the "tower" pattern in the CIFAR-10 example).  And again, if using a single GPU per node with no RDMA, you can skip this step and just use `TFNode.start_cluster_server(ctx).
+Note: while these are required for the `TFNode.start_cluster_server()` function, your code must still be written specifically to leverage multiple GPUs (e.g. see the "tower" pattern in the CIFAR-10 example).  And again, if using a single GPU per node with no RDMA, you can skip this step and just use `TFNode.start_cluster_server(ctx)`.
 
 ### 6. Enable TensorBoard
 
-Finally, if using TensorBoard, ensure that the summaries are saved to the local disk of the "chief" worker (by convention "worker:0"), since TensorBoard currently cannot read directly from HDFS.  Locate the `tf.train.Supervisor()` call, and add a custom `summary_writer` as follows.  Note: the tensorboard process will looking in this specific directory by convention, so do not change the path.
+Finally, if using TensorBoard, ensure that the summaries are saved to the local disk of the "chief" worker (by convention "worker:0"), since TensorBoard currently cannot read directly from HDFS.  Locate the `tf.train.Supervisor()` call, and add a custom `summary_writer` as follows.  Note: the tensorboard process will look in this specific directory by convention, so do not change the path.
 
 ```python
   summary_writer = tf.summary.FileWriter("tensorboard_%d" %(ctx.worker_num), graph=tf.get_default_graph())
