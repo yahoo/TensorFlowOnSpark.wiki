@@ -2,7 +2,7 @@
 
 ### 1. Set up a standalone Spark cluster on EC2
 
-apply scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GPU, 4 vCPUs) 
+You apply scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GPU, 4 vCPUs) 
 [instances](https://aws.amazon.com/ec2/instance-types/) with an TFoS AMI. 
 We assume that TFoS_HOME refers to the home directory of TensorFlowOnSpark source code.
 
@@ -32,7 +32,7 @@ ${TFoS_HOME}/scripts/spark-ec2 \
 You should see the following line, which contains the host name of your Spark master.
 
 ``` 
-Spark standalone cluster started at http://ec2-52-49-81-151.eu-west-1.compute.amazonaws.com:8080
+Spark standalone cluster started at http://ec2-52-49-81-151.us-west-2.compute.amazonaws.com:8080
 Done!
 ``` 
 
