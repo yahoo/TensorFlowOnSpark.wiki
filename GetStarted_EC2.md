@@ -63,15 +63,11 @@ hadoop fs -ls /mnist/tfr
 
 Train a DNN model, and test using mnist dataset located at /mnist/tfr/train 
 
------------------------------------------
 Instance Type | Settings
---------------|--------------------------
-p2.xlarge     | `export NUM_GPU=1`
-              | `export CORES_PER_WORKER=4`
---------------|--------------------------
-p2.8xlarge    | `export NUM_GPU=8`
-              | `export CORES_PER_WORKER=32`
------------------------------------------
+--------------|-----------------------------------------------
+p2.xlarge     | `export NUM_GPU=1; export CORES_PER_WORKER=4`
+p2.8xlarge    | `export NUM_GPU=8; export CORES_PER_WORKER=32`
+
 
 ```
 pushd ${TFoS_HOME}/src
