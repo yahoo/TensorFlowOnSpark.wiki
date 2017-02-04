@@ -2,7 +2,7 @@
 
 ### 1. Set up a standalone Spark cluster on EC2
 
-You apply scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GPU, 4 vCPUs) 
+Run scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GPU, 4 vCPUs) 
 [instances](https://aws.amazon.com/ec2/instance-types/) with an TFoS AMI. 
 We assume that TFoS_HOME refers to the home directory of TensorFlowOnSpark source code.
 
