@@ -1,4 +1,4 @@
-# Running TensorFlowOnSpark on EC2 
+## Running TensorFlowOnSpark on EC2 
 
 ### 1. Set up a standalone Spark cluster on EC2
 
