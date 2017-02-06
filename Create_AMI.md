@@ -3,6 +3,8 @@
 This tutorial outlines the steps to create TFoS AMI on AWS EC2 using a 
 p2.xlarge instance using Ubuntu Server 16.04.
 
+A prebuilt AMI image is available for you to use. See [Get Started on EC2](GetStarted_EC2).
+
 ### 1. Launch a Ubuntu Server Instance
 
 
@@ -24,7 +26,7 @@ Please follow [AWS instruction](http://docs.aws.amazon.com/cli/latest/userguide/
 ```
 export EC2_KEY=ec2_${USER}
 export EC2_PEM_FILE=~/.ssh/ec2_${USER}.pem
-ec2-create-keypair -O ${AWS_ACCESS_KEY_ID} -W ${AWS_SECRET_ACCESS_KEY} --region eu-west-1 ${EC2_KEY}
+ec2-create-keypair -O ${AWS_ACCESS_KEY_ID} -W ${AWS_SECRET_ACCESS_KEY} --region us-west-2 ${EC2_KEY}
 emacs ${EC2_PEM_FILE}
 chmod 600 ${EC2_PEM_FILE}
 ```
@@ -106,42 +108,42 @@ sudo apt-get upgrade bazel
 
 Fetch TFoS source code:
 ```
-git clone https://github.com/yahoo/TensorFlowOnSpark.git
-cd TensorFlowOnSpark 
-```
-
-Fetch TensorFlow source code:
-```
-git clone --recurse-submodules https://github.com/yahoo/tensorflow.git tensorflow-src
-cd tensorflow-src
+git clone --recurse-submodules https://github.com/yahoo/TensorFlowOnSpark.git
+cd TensorFlowOnSpark
+git submodule init
+git submodule update --force
+git submodule foreach --recursive git clean -dfx
 ```
 
 Configure tensorflow:
 ```   
+cd tensorflow 
 TF_UNOFFICIAL_SETTING=1 ./configure
 ```
 
 You could access almost all defaults:
-   * Hadoop File System support? [y/N] Y
-   * CUDA support? [y/N] Y
+   * Hadoop File System support? [y/N] y
+   * CUDA support? [y/N] y
    * CUDA SDK version you want to use, e.g. 7.0. [Leave empty to use system default]: 8.0
    * Cudnn version you want to use. [Leave empty to use system default]: 5.1.10
    * location where cuDNN 5.1.10 library is installed. Refer to README.md for more details. [Default is /usr/local/cuda]: /usr/lib/x86_64-linux-gnu
    * compute capability of your device [Default is: "3.5,5.2"]: 3.7
 
-building TensorFlow:
+Building TensorFlow (Be patient. It could take several hours):
 ```
 bazel build -c opt --config=cuda //tensorflow/cc:tutorials_example_trainer
 bazel build -c opt --config=cuda //tensorflow/tools/pip_package:build_pip_package
 bazel-bin/tensorflow/tools/pip_package/build_pip_package /tmp/tensorflow_pkg
-Install it
+```
 
+Install it
+```
 sudo pip install /tmp/tensorflow_pkg/tensorflow-0.12.1-cp27-cp27mu-linux_x86_64.whl
 ```
 
 Test TensorFlow:
 ```
-pushd ${TFoS_HOME}/tensorflow-src 
+pushd ${TFoS_HOME}/tensorflow
 python tensorflow/examples/tutorials/mnist/mnist_with_summaries.py --data_dir ${TFoS_HOME}/mnist
 ```
 
@@ -155,6 +157,7 @@ python tensorflow/examples/tutorials/mnist/mnist_with_summaries.py --data_dir ${
 
 Exit from your term:
 ```
+rm -rf /root/.cache/bazel/
 cat /dev/null > ~/.bash_history && history -c && exit
 ```
 
