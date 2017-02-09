@@ -62,21 +62,23 @@ Here is an example of Spark log for the above command, which contains a Spark ma
 Strt one or more workers and connect them to the master via master-spark-URL.
 Go to MasterWebUI, make sure that you have the exact # of workers launched.
 ```
-export MASTER_URL=spark://$(hostname):7077
+export MASTER=spark://$(hostname):7077
 export SPARK_WORKER_INSTANCES=2
 export CORES_PER_WORKER=1 
 export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES})) 
-${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
+${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
 ```
 
-### 5. Convert the MNIST zip files into HDFS files
+### 5. Convert the MNIST zip files 
 
 ```
+    rm -rf examples/mnist/csv
     ${SPARK_HOME}/bin/spark-submit \
-    --master ${MASTER_URL} \
+    --master ${MASTER} \
     ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
-    --output user/$USER/mnist/csv \
+    --output examples/mnist/csv \
     --format csv
+    ls examples/mnist/csv/*/*
 ```
 
 ### 6. Run distributed MNIST training (using feed_dict)
@@ -84,7 +86,7 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
 ```
     # rm -rf mnist_model
     ${SPARK_HOME}/bin/spark-submit \
-    --master ${MASTER_URL} \
+    --master ${MASTER} \
     --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
     --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.task.cpus=${CORES_PER_WORKER} \
@@ -93,11 +95,13 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
     --conf spark.executorEnv.CLASSPATH=$($HADOOP_HOME/bin/hadoop classpath --glob) \
     ${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
     --cluster_size ${SPARK_WORKER_INSTANCES} \
-    --images user/$USER/mnist/csv/train/images \
-    --labels user/$USER/mnist/csv/train/labels \
+    --images examples/mnist/csv/train/images \
+    --labels examples/mnist/csv/train/labels \
     --format csv \
     --mode train \
-    --model file:/mnist_model
+    --model mnist_model
+
+    ls -l mnist_model
 ```
 
 ### 7. Run distributed MNIST inference (using feed_dict)
@@ -105,7 +109,7 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
 ```
     # rm -rf predictions
     ${SPARK_HOME}/bin/spark-submit \
-    --master ${MASTER_URL} \
+    --master ${MASTER} \
     --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
     --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.task.cpus=${CORES_PER_WORKER} \
@@ -114,14 +118,52 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER_URL}
     --conf spark.executorEnv.CLASSPATH=$($HADOOP_HOME/bin/hadoop classpath --glob) \
     ${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
     --cluster_size ${SPARK_WORKER_INSTANCES} \
-    --images user/$USER/mnist/csv/test/images \
-    --labels user/$USER/mnist/csv/test/labels \
+    --images examples/mnist/csv/test/images \
+    --labels examples/mnist/csv/test/labels \
     --mode inference \
     --format csv \
-    --model file:/mnist_model \
+    --model mnist_model \
     --output predictions
 
-    ls predictions/part-00000
+    less predictions/part-00000
+```
+
+The prediction result should look like:
+```
+2017-02-08T15:12:44.181351 Label: [ 0.  0.  1.  0.  0.  0.  0.  0.  0.  0.], Prediction: 2
+2017-02-08T15:12:44.181823 Label: [ 0.  1.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 1
+2017-02-08T15:12:44.182224 Label: [ 1.  0.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 0
+2017-02-08T15:12:44.182638 Label: [ 0.  0.  0.  0.  1.  0.  0.  0.  0.  0.], Prediction: 4
+2017-02-08T15:12:44.183080 Label: [ 0.  1.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 1
+2017-02-08T15:12:44.183515 Label: [ 0.  0.  0.  0.  1.  0.  0.  0.  0.  0.], Prediction: 4
+2017-02-08T15:12:44.183946 Label: [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  1.], Prediction: 9
+2017-02-08T15:12:44.184381 Label: [ 0.  0.  0.  0.  0.  1.  0.  0.  0.  0.], Prediction: 6
+2017-02-08T15:12:44.184818 Label: [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  1.], Prediction: 9
+2017-02-08T15:12:44.185254 Label: [ 1.  0.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 0
+2017-02-08T15:12:44.185690 Label: [ 0.  0.  0.  0.  0.  0.  1.  0.  0.  0.], Prediction: 6
+2017-02-08T15:12:44.186080 Label: [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  1.], Prediction: 9
+2017-02-08T15:12:44.186472 Label: [ 1.  0.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 0
+2017-02-08T15:12:44.186863 Label: [ 0.  1.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 1
+2017-02-08T15:12:44.187311 Label: [ 0.  0.  0.  0.  0.  1.  0.  0.  0.  0.], Prediction: 5
+```
+
+### 7. Interactive Learning with IPython Notebook
+
+Install additional software required by IPython Notebooks.
+```
+sudo pip install ipython ipython[notebook] 
+```
+
+Launch IPython notebook on Master node.
+```
+pushd ${TFoS_HOME}/examples/mnist
+export IPYTHON_OPTS="notebook --no-browser --ip=`hostname`"
+IPYTHON=1 pyspark  --master ${MASTER} \
+--conf spark.cores.max=${TOTAL_CORES} \
+--conf spark.task.cpus=${CORES_PER_WORKER} \
+--py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
+--conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
+--conf spark.executorEnv.HADOOP_HDFS_HOME=”$HADOOP_HOME”
 ```
 
 ### 8. Shutdown Spark cluster
