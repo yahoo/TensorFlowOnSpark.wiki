@@ -9,12 +9,11 @@ Run scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GP
 We assume that TFoS_HOME refers to the home directory of TensorFlowOnSpark source code.
 
 ```
-export AMI_IMAGE=ami-1f06bc7f
+export AMI_IMAGE=ami-ced155ae
 export EC2_REGION=us-west-2
 export EC2_ZONE=us-west-2a
 export SPARK_WORKER_INSTANCES=3
 export EC2_INSTANCE_TYPE=p2.xlarge  
-#export EC2_INSTANCE_TYPE=p2.8xlarge
 export EC2_MAX_PRICE=0.8
 ${TFoS_HOME}/scripts/spark-ec2 \
 	--key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
@@ -55,15 +54,15 @@ spark-submit --master local[4] \
 --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda/lib64" \
 --driver-library-path="/usr/local/cuda/lib64" \
 ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
---output hdfs:///user/$USER/mnist/tfr \
+--output mnist/tfr \
 --format tfr
 popd
-hadoop fs -ls hdfs:///user/$USER/mnist/tfr
+hadoop fs -ls mnist/tfr
 ```
 
 ### 4. Train a MNIST model 
 
-Train a DNN model, and test using mnist dataset located at hdfs:///user/root/mnist/tfr/train 
+Train a DNN model, and test using mnist dataset located at HDFS folder /user/root/mnist/tfr/train 
 
 Instance Type | Settings
 --------------|-----------------------------------------------
@@ -124,16 +123,16 @@ ${TFoS_HOME}/examples/mnist/tf/mnist_spark.py \
 --output predictions
 ```
 
-You could now examine the prediction result via:
+You could now examine the prediction result: original label vs. prediction. 
 ```
 hadoop fs -cat  /user/root/predictions/* | less
 ```
 
-### 5. Interactive Learning with IPython Notebook
+### 5. Interactive Learning with Jupter Notebook
 
 Install additional software required by IPython Notebooks.
 ```
-pip install ipython ipython[notebook] 
+pip install jupyter jupyter[notebook] 
 ```
 
 Launch IPython notebook on Master node.
@@ -144,11 +143,16 @@ IPYTHON=1 pyspark  --master ${MASTER} \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
 --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/tf/mnist_dist.py \
---conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda/lib64:$JAVA_HOME/jre/lib/amd64/server
-:$HADOOP_HOME/lib/native" \
+--conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda/lib64:$JAVA_HOME/jre/lib/amd64/server:$HADOOP_HOME/lib/native" \
 --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
 --conf spark.executorEnv.HADOOP_HDFS_HOME=”$HADOOP_HOME” \
+--conf spark.executorEnv.CLASSPATH=$($HADOOP_HOME/bin/hadoop classpath --glob) \
 --driver-library-path="/usr/local/cuda/lib64" 
+```
+
+Launch sample notebook via:
+```
+http://<MASTER_EXTERNAL_HOST>.us-west-2.compute.amazonaws.com:8888/notebooks/TFOS_demo.ipynb
 ```
 
 ### 6. Destroy Spark clusters
