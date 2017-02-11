@@ -132,28 +132,24 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
 
 The prediction result should look like:
 ```
-2017-02-08T15:12:44.181351 Label: [ 0.  0.  1.  0.  0.  0.  0.  0.  0.  0.], Prediction: 2
-2017-02-08T15:12:44.181823 Label: [ 0.  1.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 1
-2017-02-08T15:12:44.182224 Label: [ 1.  0.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 0
-2017-02-08T15:12:44.182638 Label: [ 0.  0.  0.  0.  1.  0.  0.  0.  0.  0.], Prediction: 4
-2017-02-08T15:12:44.183080 Label: [ 0.  1.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 1
-2017-02-08T15:12:44.183515 Label: [ 0.  0.  0.  0.  1.  0.  0.  0.  0.  0.], Prediction: 4
-2017-02-08T15:12:44.183946 Label: [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  1.], Prediction: 9
-2017-02-08T15:12:44.184381 Label: [ 0.  0.  0.  0.  0.  1.  0.  0.  0.  0.], Prediction: 6
-2017-02-08T15:12:44.184818 Label: [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  1.], Prediction: 9
-2017-02-08T15:12:44.185254 Label: [ 1.  0.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 0
-2017-02-08T15:12:44.185690 Label: [ 0.  0.  0.  0.  0.  0.  1.  0.  0.  0.], Prediction: 6
-2017-02-08T15:12:44.186080 Label: [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  1.], Prediction: 9
-2017-02-08T15:12:44.186472 Label: [ 1.  0.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 0
-2017-02-08T15:12:44.186863 Label: [ 0.  1.  0.  0.  0.  0.  0.  0.  0.  0.], Prediction: 1
-2017-02-08T15:12:44.187311 Label: [ 0.  0.  0.  0.  0.  1.  0.  0.  0.  0.], Prediction: 5
+2017-02-10T23:29:17.009563 Label: 7, Prediction: 7
+2017-02-10T23:29:17.009677 Label: 2, Prediction: 2
+2017-02-10T23:29:17.009721 Label: 1, Prediction: 1
+2017-02-10T23:29:17.009761 Label: 0, Prediction: 0
+2017-02-10T23:29:17.009799 Label: 4, Prediction: 4
+2017-02-10T23:29:17.009838 Label: 1, Prediction: 1
+2017-02-10T23:29:17.009876 Label: 4, Prediction: 4
+2017-02-10T23:29:17.009914 Label: 9, Prediction: 9
+2017-02-10T23:29:17.009951 Label: 5, Prediction: 6
+2017-02-10T23:29:17.009989 Label: 9, Prediction: 9
+2017-02-10T23:29:17.010026 Label: 0, Prediction: 0
 ```
 
-### 7. Interactive Learning with IPython Notebook
+### 7. Interactive Learning with Jupyter Notebook
 
 Install additional software required by IPython Notebooks.
 ```
-sudo pip install ipython ipython[notebook] 
+sudo pip install jupyter jupyter[notebook]
 ```
 
 Launch IPython notebook on Master node.

@@ -136,7 +136,7 @@ You could now examine the prediction result: original label vs. prediction.
 hadoop fs -cat  /user/root/predictions/* | less
 ```
 
-### 5. Interactive Learning with Jupter Notebook
+### 5. Interactive Learning with Jupyter Notebook
 
 Install additional software required by IPython Notebooks.
 ```
