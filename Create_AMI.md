@@ -1,6 +1,6 @@
 # Create TensorFlowOnSpark (TFoS) AMI on EC2 
 
-This tutorial outlines the steps to create TFoS AMI on AWS EC2 using a 
+This tutorial outlines the steps to create TFoS AMI on AWS EC2 using a
 p2.xlarge instance using Ubuntu Server 16.04.
 
 A prebuilt AMI image is available for you to use. See [Get Started on EC2](GetStarted_EC2).
@@ -11,7 +11,7 @@ A prebuilt AMI image is available for you to use. See [Get Started on EC2](GetSt
 We launch a Ubuntu Server 16.04 LTS (HVM) AMI with a p2.xlarge instance in Amazon EC2.
 16 GiB of storage on the root partition is required.
 
-1. Go to https://eu-west-1.console.aws.amazon.com/console
+1. Go to https://us-west-2.console.aws.amazon.com/console
 2. Select EC2
 3. Request Spot Requests
 4. Specify an AMI 

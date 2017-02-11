@@ -9,7 +9,7 @@ Run scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GP
 We assume that TFoS_HOME refers to the home directory of TensorFlowOnSpark source code.
 
 ```
-export AMI_IMAGE=ami-ced155ae
+export AMI_IMAGE=ami-8954d0e9
 export EC2_REGION=us-west-2
 export EC2_ZONE=us-west-2a
 export SPARK_WORKER_INSTANCES=3
@@ -74,6 +74,14 @@ p2.8xlarge    | `export NUM_GPU=8; export CORES_PER_WORKER=32`
 pushd ${TFoS_HOME}/src
 zip -r ${TFoS_HOME}/tfspark.zip *
 popd
+
+#adjust these setting per instance types
+#Instance type: p2.8xlarge
+#export NUM_GPU=8
+#export CORES_PER_WORKER=32
+#Instance type: p2.xlarge
+export NUM_GPU=1
+export CORES_PER_WORKER=4
 
 export SPARK_WORKER_INSTANCES=3
 export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES}))

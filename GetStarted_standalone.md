@@ -26,9 +26,11 @@ install Apache Spark 1.6.0 per instruction at http://spark.apache.org/downloads.
 
 ```
 ${TFoS_HOME}/scripts/local-setup-hadoop.sh
+rm hadoop-2.6.4.tar
 export HADOOP_HOME=$(pwd)/hadoop-2.6.4
 export PATH=${HADOOP_HOME}/bin:${PATH}
 ${TFoS_HOME}/scripts/local-setup-spark.sh
+rm spark-1.6.0-bin-hadoop2.6.tar
 export SPARK_HOME=$(pwd)/spark-1.6.0-bin-hadoop2.6
 export PATH=${SPARK_HOME}/bin:${PATH}
 ```
@@ -166,6 +168,10 @@ IPYTHON=1 pyspark  --master ${MASTER} \
 --conf spark.executorEnv.HADOOP_HDFS_HOME=”$HADOOP_HOME”
 ```
 
+Launch a browser to access notebook via the following URL:
+```
+http://localhost:8888/notebooks/TFOS_spark_demo.ipynb
+```
 ### 8. Shutdown Spark cluster
 
 ```
