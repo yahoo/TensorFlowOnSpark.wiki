@@ -9,7 +9,7 @@ Run scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GP
 We assume that TFoS_HOME refers to the home directory of TensorFlowOnSpark source code.
 
 ```
-export AMI_IMAGE=ami-8954d0e9
+export AMI_IMAGE=ami-17109477
 export EC2_REGION=us-west-2
 export EC2_ZONE=us-west-2a
 export SPARK_WORKER_INSTANCES=3
@@ -62,13 +62,7 @@ hadoop fs -ls mnist/tfr
 
 ### 4. Train a MNIST model 
 
-Train a DNN model, and test using mnist dataset located at HDFS folder /user/root/mnist/tfr/train 
-
-Instance Type | Settings
---------------|-----------------------------------------------
-p2.xlarge     | `export NUM_GPU=1; export CORES_PER_WORKER=4`
-p2.8xlarge    | `export NUM_GPU=8; export CORES_PER_WORKER=32`
-
+Train a DNN model, and test using mnist dataset located at HDFS folder /user/root/mnist/tfr/train. 
 
 ```
 pushd ${TFoS_HOME}/src
