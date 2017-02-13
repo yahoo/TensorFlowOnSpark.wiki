@@ -155,14 +155,14 @@ pyspark  --master ${MASTER} \
 
 Launch sample notebook w/ the security token given by the above pyspark command:
 ```
-http://<MASTER_EXTERNAL_HOST>.us-west-2.compute.amazonaws.com:8888/notebooks/TFOS_demo.ipynb
+http://<MASTER_HOST>:8888/notebooks/TFOS_demo.ipynb
 ```
 
 ### 6. Destroy Spark clusters
 
 ```
 ${TFoS_HOME}/scripts/spark-ec2 \
-	--key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
+        --key-pair=${EC2_KEY} --identity-file=${EC2_PEM_FILE} \
         --region=${EC2_REGION} --zone=${EC2_ZONE} \
         destroy TFoSdemo
 ```
