@@ -9,7 +9,7 @@ Run scripts/spark-ec2 to launch a Spark cluster with 3 slaves on p2.xlarge (1 GP
 We assume that TFoS_HOME refers to the home directory of TensorFlowOnSpark source code.
 
 ```
-export AMI_IMAGE=ami-17109477
+export AMI_IMAGE=ami-f6d25596
 export EC2_REGION=us-west-2
 export EC2_ZONE=us-west-2a
 export SPARK_WORKER_INSTANCES=3
@@ -140,8 +140,9 @@ pip install jupyter jupyter[notebook]
 Launch IPython notebook on Master node.
 ```
 pushd ${TFoS_HOME}/examples/mnist
-export IPYTHON_OPTS="notebook --no-browser --ip=`hostname`"
-IPYTHON=1 pyspark  --master ${MASTER} \
+PYSPARK_DRIVER_PYTHON="jupyter" \
+PYSPARK_DRIVER_PYTHON_OPTS="notebook --no-browser --ip=`hostname`" \
+pyspark  --master ${MASTER} \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
 --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/tf/mnist_dist.py \
@@ -152,7 +153,7 @@ IPYTHON=1 pyspark  --master ${MASTER} \
 --driver-library-path="/usr/local/cuda/lib64" 
 ```
 
-Launch sample notebook via:
+Launch sample notebook w/ the security token given by the above pyspark command:
 ```
 http://<MASTER_EXTERNAL_HOST>.us-west-2.compute.amazonaws.com:8888/notebooks/TFOS_demo.ipynb
 ```

@@ -147,7 +147,7 @@ The prediction result should look like:
 
 ### 7. Interactive Learning with Jupyter Notebook
 
-Install additional software required by IPython Notebooks.
+Install additional software required by Jupyter Notebooks.
 ```
 sudo pip install jupyter jupyter[notebook]
 ```
@@ -155,8 +155,9 @@ sudo pip install jupyter jupyter[notebook]
 Launch IPython notebook on Master node.
 ```
 pushd ${TFoS_HOME}/examples/mnist
-export IPYTHON_OPTS="notebook --no-browser --ip=`hostname`"
-IPYTHON=1 pyspark  --master ${MASTER} \
+PYSPARK_DRIVER_PYTHON="jupyter" \
+PYSPARK_DRIVER_PYTHON_OPTS="notebook --no-browser --ip=`hostname`" \
+pyspark  --master ${MASTER} \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
 --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
@@ -164,10 +165,8 @@ IPYTHON=1 pyspark  --master ${MASTER} \
 --conf spark.executorEnv.HADOOP_HDFS_HOME=”$HADOOP_HOME”
 ```
 
-Launch a browser to access notebook via the following URL:
-```
-http://localhost:8888/notebooks/TFOS_spark_demo.ipynb
-```
+Launch a browser to access [notebook](http://localhost:8888/notebooks/TFOS_spark_demo.ipynb)
+
 ### 8. Shutdown Spark cluster
 
 ```
