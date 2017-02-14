@@ -19,16 +19,11 @@ zip -r ../tfspark.zip *
 popd
 ```
 
-### 2. Install Hadoop and Spark
+### 2. Install Spark
 
-Installl Apache Hadoop 2.6 per http://hadoop.apache.org/releases.html, and 
 install Apache Spark 1.6.0 per instruction at http://spark.apache.org/downloads.html.
 
 ```
-${TFoS_HOME}/scripts/local-setup-hadoop.sh
-rm hadoop-2.6.4.tar
-export HADOOP_HOME=$(pwd)/hadoop-2.6.4
-export PATH=${HADOOP_HOME}/bin:${PATH}
 ${TFoS_HOME}/scripts/local-setup-spark.sh
 rm spark-1.6.0-bin-hadoop2.6.tar
 export SPARK_HOME=$(pwd)/spark-1.6.0-bin-hadoop2.6
@@ -93,8 +88,6 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
     --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.task.cpus=${CORES_PER_WORKER} \
     --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
-    --conf spark.executorEnv.HADOOP_HDFS_HOME=”$HADOOP_HOME” \
-    --conf spark.executorEnv.CLASSPATH=$($HADOOP_HOME/bin/hadoop classpath --glob) \
     ${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
     --cluster_size ${SPARK_WORKER_INSTANCES} \
     --images examples/mnist/csv/train/images \
@@ -116,8 +109,6 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
     --conf spark.cores.max=${TOTAL_CORES} \
     --conf spark.task.cpus=${CORES_PER_WORKER} \
     --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
-    --conf spark.executorEnv.HADOOP_HDFS_HOME=”$HADOOP_HOME” \
-    --conf spark.executorEnv.CLASSPATH=$($HADOOP_HOME/bin/hadoop classpath --glob) \
     ${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
     --cluster_size ${SPARK_WORKER_INSTANCES} \
     --images examples/mnist/csv/test/images \
@@ -161,8 +152,7 @@ pyspark  --master ${MASTER} \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
 --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
---conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
---conf spark.executorEnv.HADOOP_HDFS_HOME=”$HADOOP_HOME”
+--conf spark.executorEnv.JAVA_HOME="$JAVA_HOME"
 ```
 
 Launch a browser to access [notebook](http://localhost:8888/notebooks/TFOS_spark_demo.ipynb)
