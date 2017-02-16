@@ -63,10 +63,8 @@ Start master:
 ```
 ${SPARK_HOME}/sbin/start-master.sh
 ```
-Here is an example of Spark log for the above command, which contains a Spark master URL starting with prefix "spark://".
-
 Start one or more workers and connect them to the master via master-spark-URL.
-Go to [MasterWebUI](http://127.0.0.1:8080), make sure that you have the exact # of workers launched.
+Go to [MasterWebUI](http://127.0.0.1:8080), make sure that you have the exact number of workers launched.
 ```
 export MASTER=spark://$(hostname):7077
 export SPARK_WORKER_INSTANCES=2
@@ -78,13 +76,14 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
 ### 5. Convert the MNIST zip files 
 
 ```
+cd ${TFoS_HOME}
 rm -rf examples/mnist/csv
 ${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
 ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
 --output examples/mnist/csv \
 --format csv
-ls examples/mnist/csv/*/*
+ls -lR examples/mnist/csv
 ```
 
 ### 6. Run distributed MNIST training (using feed_dict)
