@@ -82,8 +82,7 @@ Next, clone this repo and build a zip package for Spark:
 
     # set environment variables (if not already done)
     export PYTHON_ROOT=~/Python
-    export YROOT=~/y
-    export LD_LIBRARY_PATH=${YROOT}/lib64:${PATH}
+    export LD_LIBRARY_PATH=${PATH}
     export PYSPARK_PYTHON=${PYTHON_ROOT}/bin/python
     export SPARK_YARN_USER_ENV="PYSPARK_PYTHON=Python/bin/python"
     export PATH=${PYTHON_ROOT}/bin/:$PATH
@@ -91,8 +90,8 @@ Next, clone this repo and build a zip package for Spark:
     
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH="lib64" \
-    # remove --driver-library-path="lib64" \
+    # remove --conf spark.executorEnv.LD_LIBRARY_PATH \
+    # remove --driver-library-path \
     
     # save images and labels as CSV files
     ${SPARK_HOME}/bin/spark-submit \
@@ -126,8 +125,8 @@ Next, clone this repo and build a zip package for Spark:
 
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH="lib64" \
-    # remove --driver-library-path="lib64" \
+    # remove --conf spark.executorEnv.LD_LIBRARY_PATH \
+    # remove --driver-library-path \
     
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
@@ -174,8 +173,8 @@ Next, clone this repo and build a zip package for Spark:
 
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH="lib64" \
-    # remove --driver-library-path="lib64" \
+    # remove --conf spark.executorEnv.LD_LIBRARY_PATH \
+    # remove --driver-library-path \
 
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
