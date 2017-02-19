@@ -140,7 +140,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/spark/mnist_spark.py \
     --images mnist/csv/train/images \
@@ -161,7 +161,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/spark/mnist_spark.py \
     --images mnist/csv/test/images \
@@ -188,7 +188,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     tensorflow/examples/mnist/tf/mnist_spark.py \
     --images mnist/tfr/train \
@@ -210,7 +210,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/tf/mnist_spark.py \
     --images mnist/tfr/test \
