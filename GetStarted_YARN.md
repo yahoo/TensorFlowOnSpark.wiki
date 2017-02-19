@@ -115,6 +115,7 @@ Next, clone this repo and build a zip package for Spark:
     --num-executors 4 \
     --executor-memory 4G \
     --archives hdfs:///user/${USER}/Python.zip#Python,mnist/mnist.zip#mnist \
+    --jars hdfs:///user/${USER}/tensorflow-hadoop-1.0-SNAPSHOT.jar \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/mnist_data_setup.py \
@@ -187,6 +188,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
+    --jars hdfs:///user/${USER}/tensorflow-hadoop-1.0-SNAPSHOT.jar \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     tensorflow/examples/mnist/tf/mnist_spark.py \
@@ -209,6 +211,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
+    --jars hdfs:///user/${USER}/tensorflow-hadoop-1.0-SNAPSHOT.jar \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/tf/mnist_spark.py \
