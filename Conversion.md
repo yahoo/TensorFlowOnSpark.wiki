@@ -5,7 +5,7 @@ We have included several sample TensorFlow applications in this repo to
 illustrate the conversion steps. 
 - [MNIST](../blob/master/examples/mnist)
 - [CIFAR10](../blob/master/examples/cifar10)
-- [ImageNet/Inception](../blob/master/examples/imagenet/inception)
+- [ImageNet/Inception](../blob/master/examples/imagenet)
 - [ImageNet/Inception (using TF-Slim)](../blob/master/examples/slim)
 
 We highlight the main points below.
