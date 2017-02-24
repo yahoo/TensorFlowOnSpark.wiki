@@ -126,7 +126,7 @@ Next, clone this repo and build a zip package for Spark:
 
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH \
+    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
     # remove --driver-library-path \
     
     # hadoop fs -rm -r mnist_model
@@ -174,7 +174,7 @@ Next, clone this repo and build a zip package for Spark:
 
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH \
+    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
     # remove --driver-library-path \
 
     # hadoop fs -rm -r mnist_model
