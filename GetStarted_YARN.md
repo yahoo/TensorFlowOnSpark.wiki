@@ -129,6 +129,9 @@ Next, clone this repo and build a zip package for Spark:
     # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
     # remove --driver-library-path \
     
+    # for CDH (per @wangyum)
+    # set "--conf spark.executorEnv.LD_LIBRARY_PATH="/opt/cloudera/parcels/CDH/lib64:$JAVA_HOME/jre/lib/amd64/server"
+
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
@@ -176,6 +179,9 @@ Next, clone this repo and build a zip package for Spark:
     # export QUEUE=default
     # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
     # remove --driver-library-path \
+
+    # for CDH (per @wangyum)
+    # set "--conf spark.executorEnv.LD_LIBRARY_PATH="/opt/cloudera/parcels/CDH/lib64:$JAVA_HOME/jre/lib/amd64/server"
 
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
