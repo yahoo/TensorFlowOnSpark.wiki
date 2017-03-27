@@ -39,7 +39,8 @@ From your grid gateway, download/install Python into a local folder.  This insta
 ### Install and compile TensorFlow w/ RDMA Support
 
     git clone git@github.com:yahoo/tensorflow.git
-    # For TensorFlow 1.0 w/ RDMA, checkout the `jun_r1.0` branch
+    # For TensorFlow 0.12 w/ RDMA, checkout the 'yahoo' branch
+    # For TensorFlow 1.0 w/ RDMA, checkout the 'jun_r1.0' branch
     # follow build instructions to install into ${PYTHON_ROOT}
 
 ### Install and compile Hadoop InputFormat/OutputFormat for TFRecords
