@@ -5,10 +5,12 @@ Please see LICENSE file in the project root for terms.
 -->
 
 * [Overview](../blob/master/README.md)
- * [Background, Architecture and Interface](http://yahoohadoop.tumblr.com/post/157196317141/open-sourcing-tensorflowonspark-distributed-deep)
+  * [Background, Architecture and Interface](http://yahoohadoop.tumblr.com/post/157196317141/open-sourcing-tensorflowonspark-distributed-deep)
+  * Presentations @ [ScaledML 2017](https://github.com/yahoo/tensorflowonspark/wiki/TensorFlowOnSpark_scaleml.pdf)
+
 * Get Started Guides
- * [Start TensorFlowOnSpark on a Standalone Cluster](GetStarted_standalone) installed locally
- * [Start TensorFlowOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built machine image 
- * [Start TensorFlowOnSpark on Hadoop Cluster](GetStarted_YARN) 
-* [Conversion of TensorFlow apps](Conversion)
-* [Create your own TensorFlowOnSpark Amazon machine image](Create_AMI)
+  * [Start TensorFlowOnSpark on a Standalone Cluster](GetStarted_standalone) installed locally
+  * [Start TensorFlowOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built machine image 
+  * [Start TensorFlowOnSpark on Hadoop Cluster](GetStarted_YARN) 
+  * [Conversion of TensorFlow apps](Conversion)
+  * [Create your own TensorFlowOnSpark Amazon machine image](Create_AMI)
