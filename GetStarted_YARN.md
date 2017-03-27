@@ -39,6 +39,8 @@ From your grid gateway, download/install Python into a local folder.  This insta
 ### Install and compile TensorFlow w/ RDMA Support
 
     git clone git@github.com:yahoo/tensorflow.git
+    # For TensorFlow 0.12 w/ RDMA, checkout the 'yahoo' branch
+    # For TensorFlow 1.0 w/ RDMA, checkout the 'jun_r1.0' branch
     # follow build instructions to install into ${PYTHON_ROOT}
 
 ### Install and compile Hadoop InputFormat/OutputFormat for TFRecords
@@ -82,8 +84,7 @@ Next, clone this repo and build a zip package for Spark:
 
     # set environment variables (if not already done)
     export PYTHON_ROOT=~/Python
-    export YROOT=~/y
-    export LD_LIBRARY_PATH=${YROOT}/lib64:${PATH}
+    export LD_LIBRARY_PATH=${PATH}
     export PYSPARK_PYTHON=${PYTHON_ROOT}/bin/python
     export SPARK_YARN_USER_ENV="PYSPARK_PYTHON=Python/bin/python"
     export PATH=${PYTHON_ROOT}/bin/:$PATH
@@ -91,8 +92,8 @@ Next, clone this repo and build a zip package for Spark:
     
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH="lib64" \
-    # remove --driver-library-path="lib64" \
+    # remove --conf spark.executorEnv.LD_LIBRARY_PATH \
+    # remove --driver-library-path \
     
     # save images and labels as CSV files
     ${SPARK_HOME}/bin/spark-submit \
@@ -116,6 +117,7 @@ Next, clone this repo and build a zip package for Spark:
     --num-executors 4 \
     --executor-memory 4G \
     --archives hdfs:///user/${USER}/Python.zip#Python,mnist/mnist.zip#mnist \
+    --jars hdfs:///user/${USER}/tensorflow-hadoop-1.0-SNAPSHOT.jar \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/mnist_data_setup.py \
@@ -126,9 +128,12 @@ Next, clone this repo and build a zip package for Spark:
 
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH="lib64" \
-    # remove --driver-library-path="lib64" \
+    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
+    # remove --driver-library-path \
     
+    # for CDH (per @wangyum)
+    # set "--conf spark.executorEnv.LD_LIBRARY_PATH="/opt/cloudera/parcels/CDH/lib64:$JAVA_HOME/jre/lib/amd64/server"
+
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
@@ -140,7 +145,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/spark/mnist_spark.py \
     --images mnist/csv/train/images \
@@ -161,7 +166,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/spark/mnist_spark.py \
     --images mnist/csv/test/images \
@@ -174,8 +179,11 @@ Next, clone this repo and build a zip package for Spark:
 
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH="lib64" \
-    # remove --driver-library-path="lib64" \
+    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
+    # remove --driver-library-path \
+
+    # for CDH (per @wangyum)
+    # set "--conf spark.executorEnv.LD_LIBRARY_PATH="/opt/cloudera/parcels/CDH/lib64:$JAVA_HOME/jre/lib/amd64/server"
 
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
@@ -188,7 +196,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     tensorflow/examples/mnist/tf/mnist_spark.py \
     --images mnist/tfr/train \
@@ -210,7 +218,7 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
     TensorFlowOnSpark/examples/mnist/tf/mnist_spark.py \
     --images mnist/tfr/test \

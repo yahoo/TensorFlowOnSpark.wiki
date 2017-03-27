@@ -1,6 +1,6 @@
 ## Running TensorFlowOnSpark Locally 
 
-We illustrates how to apply TensorFlowOnSpark in a standalone Spark
+We illustrate how to apply TensorFlowOnSpark in a standalone Spark
 cluster, which is installed on your local machine. 
 
 ### 1. Clone TensorFlowOnOnSpark code.
@@ -44,6 +44,15 @@ sudo pip install --upgrade $TF_BINARY_URL
 
 Test TensorFlow:
 ```
+# download MNIST files, if not already done
+mkdir ${TFoS_HOME}/mnist
+pushd ${TFoS_HOME}/mnist
+curl -O "http://yann.lecun.com/exdb/mnist/train-images-idx3-ubyte.gz"
+curl -O "http://yann.lecun.com/exdb/mnist/train-labels-idx1-ubyte.gz"
+curl -O "http://yann.lecun.com/exdb/mnist/t10k-images-idx3-ubyte.gz"
+curl -O "http://yann.lecun.com/exdb/mnist/t10k-labels-idx1-ubyte.gz"
+popd
+
 python ${TFoS_HOME}/tensorflow/tensorflow/examples/tutorials/mnist/mnist_with_summaries.py --data_dir ${TFoS_HOME}/mnist
 ```
 
@@ -54,10 +63,8 @@ Start master:
 ```
 ${SPARK_HOME}/sbin/start-master.sh
 ```
-Here is an example of Spark log for the above command, which contains a Spark master URL starting with prefix "spark://".
-
-Strt one or more workers and connect them to the master via master-spark-URL.
-Go to MasterWebUI, make sure that you have the exact # of workers launched.
+Start one or more workers and connect them to the master via master-spark-URL.
+Go to [MasterWebUI](http://127.0.0.1:8080), make sure that you have the exact number of workers launched.
 ```
 export MASTER=spark://$(hostname):7077
 export SPARK_WORKER_INSTANCES=2
@@ -69,56 +76,57 @@ ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
 ### 5. Convert the MNIST zip files 
 
 ```
-    rm -rf examples/mnist/csv
-    ${SPARK_HOME}/bin/spark-submit \
-    --master ${MASTER} \
-    ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
-    --output examples/mnist/csv \
-    --format csv
-    ls examples/mnist/csv/*/*
+cd ${TFoS_HOME}
+rm -rf examples/mnist/csv
+${SPARK_HOME}/bin/spark-submit \
+--master ${MASTER} \
+${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
+--output examples/mnist/csv \
+--format csv
+ls -lR examples/mnist/csv
 ```
 
 ### 6. Run distributed MNIST training (using feed_dict)
 
 ```
-    # rm -rf mnist_model
-    ${SPARK_HOME}/bin/spark-submit \
-    --master ${MASTER} \
-    --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
-    --conf spark.cores.max=${TOTAL_CORES} \
-    --conf spark.task.cpus=${CORES_PER_WORKER} \
-    --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
-    ${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
-    --cluster_size ${SPARK_WORKER_INSTANCES} \
-    --images examples/mnist/csv/train/images \
-    --labels examples/mnist/csv/train/labels \
-    --format csv \
-    --mode train \
-    --model mnist_model
+# rm -rf mnist_model
+${SPARK_HOME}/bin/spark-submit \
+--master ${MASTER} \
+--py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
+--conf spark.cores.max=${TOTAL_CORES} \
+--conf spark.task.cpus=${CORES_PER_WORKER} \
+--conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
+${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
+--cluster_size ${SPARK_WORKER_INSTANCES} \
+--images examples/mnist/csv/train/images \
+--labels examples/mnist/csv/train/labels \
+--format csv \
+--mode train \
+--model mnist_model
 
-    ls -l mnist_model
+ls -l mnist_model
 ```
 
 ### 7. Run distributed MNIST inference (using feed_dict)
 
 ```
-    # rm -rf predictions
-    ${SPARK_HOME}/bin/spark-submit \
-    --master ${MASTER} \
-    --py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
-    --conf spark.cores.max=${TOTAL_CORES} \
-    --conf spark.task.cpus=${CORES_PER_WORKER} \
-    --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
-    ${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
-    --cluster_size ${SPARK_WORKER_INSTANCES} \
-    --images examples/mnist/csv/test/images \
-    --labels examples/mnist/csv/test/labels \
-    --mode inference \
-    --format csv \
-    --model mnist_model \
-    --output predictions
+# rm -rf predictions
+${SPARK_HOME}/bin/spark-submit \
+--master ${MASTER} \
+--py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
+--conf spark.cores.max=${TOTAL_CORES} \
+--conf spark.task.cpus=${CORES_PER_WORKER} \
+--conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
+${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
+--cluster_size ${SPARK_WORKER_INSTANCES} \
+--images examples/mnist/csv/test/images \
+--labels examples/mnist/csv/test/labels \
+--mode inference \
+--format csv \
+--model mnist_model \
+--output predictions
 
-    less predictions/part-00000
+less predictions/part-00000
 ```
 
 The prediction result should look like:
