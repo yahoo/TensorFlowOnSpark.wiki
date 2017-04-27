@@ -193,13 +193,13 @@ Next, clone this repo and build a zip package for Spark:
     --queue ${QUEUE} \
     --num-executors 4 \
     --executor-memory 27G \
-    --py-files tensorflow/tfspark.zip,tensorflow/examples/mnist/tf/mnist_dist.py \
+    --py-files TensorFlowOnSpark/tfspark.zip,tensorflow/examples/mnist/tf/mnist_dist.py \
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
-    tensorflow/examples/mnist/tf/mnist_spark.py \
+    TensorFlowOnSpark/examples/mnist/tf/mnist_spark.py \
     --images mnist/tfr/train \
     --format tfr \
     --mode train \
@@ -257,7 +257,7 @@ Since streaming data arrives over time, we need to produce a version of the data
     --archives hdfs:///user/${USER}/Python.zip#Python,mnist/mnist.zip#mnist \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
-    tensorflow/examples/mnist/mnist_data_setup.py \
+    TensorFlowOnSpark/examples/mnist/mnist_data_setup.py \
     --output mnist/csv2 \
     --format csv2
 
@@ -278,14 +278,14 @@ Since streaming data arrives over time, we need to produce a version of the data
     --queue ${QUEUE} \
     --num-executors 4 \
     --executor-memory 27G \
-    --py-files tensorflow/tfspark.zip,tensorflow/examples/mnist/streaming/mnist_dist.py \
+    --py-files TensorFlowOnSpark/tfspark.zip,TensorFlowOnSpark/examples/mnist/streaming/mnist_dist.py \
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --conf spark.streaming.stopGracefullyOnShutdown=true \
     --archives hdfs:///user/${USER}/Python.zip#Python \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
-    tensorflow/examples/mnist/streaming/mnist_spark.py \
+    TensorFlowOnSpark/examples/mnist/streaming/mnist_spark.py \
     --images stream_data \
     --format csv2 \
     --mode train \
@@ -303,7 +303,7 @@ Since streaming data arrives over time, we need to produce a version of the data
     # shutdown job, since this normally runs forever, waiting for new data to arrive
     # the host and port of the reservation server will be in the driver logs, e.g.
     # "listening for reservations at ('gpbl191n01.blue.ygrid.yahoo.com', 38254)"
-    ${PYTHON_ROOT}/bin/python tensorflow/TensorFlowOnSpark/com/yahoo/ml/tf/reservation_client.py <host> <port>
+    ${PYTHON_ROOT}/bin/python TensorFlowOnSpark/com/yahoo/ml/tf/reservation_client.py <host> <port>
 
 ### Run distributed MNIST inference (using Spark Streaming)
 
@@ -319,14 +319,14 @@ Since streaming data arrives over time, we need to produce a version of the data
     --queue ${QUEUE} \
     --num-executors 4 \
     --executor-memory 27G \
-    --py-files tensorflow/tfspark.zip,tensorflow/examples/mnist/streaming/mnist_dist.py \
+    --py-files TensorFlowOnSpark/tfspark.zip,TensorFlowOnSpark/examples/mnist/streaming/mnist_dist.py \
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --conf spark.streaming.stopGracefullyOnShutdown=true \
     --archives hdfs:///user/${USER}/Python.zip#Python \
     --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
     --driver-library-path="/usr/local/cuda-7.5/lib64" \
-    tensorflow/examples/mnist/streaming/mnist_spark.py \
+    TensorFlowOnSpark/examples/mnist/streaming/mnist_spark.py \
     --images stream_data \
     --format csv2 \
     --mode inference \
@@ -345,4 +345,4 @@ Since streaming data arrives over time, we need to produce a version of the data
     # shutdown job, since this normally runs forever, waiting for new data to arrive
     # Note: the host and port of the reservation server will be in the driver logs, e.g.
     # "listening for reservations at ('<host>', <port>)"
-    ${PYTHON_ROOT}/bin/python tensorflow/TensorFlowOnSpark/com/yahoo/ml/tf/reservation_client.py <host> <port>
+    ${PYTHON_ROOT}/bin/python TensorFlowOnSpark/src/com/yahoo/ml/tf/reservation_client.py <host> <port>
