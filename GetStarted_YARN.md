@@ -226,3 +226,123 @@ Next, clone this repo and build a zip package for Spark:
     --mode inference \
     --model mnist_model \
     --output predictions
+
+## Run TensorFlowOnSpark using Spark Streaming
+
+Spark also includes a [streaming mode](http://spark.apache.org/docs/latest/streaming-programming-guide.html), which allows you feed data to your Spark applications in an online/streaming mode vs. reading a static list of files from disk.  In this mode, Spark watches a location on disk (or listens on a network port) for new data to arrive and batches the incoming data into a sequence of RDDs for your application.
+
+### Convert the MNIST zip files to image-label records
+
+Since streaming data arrives over time, we need to produce a version of the data that encodes the images with the labels.  For simplicity, we use a simple concatenation of the label with the image CSV, joined by a pipe '|' character.
+
+    # set environment variables (if not already done)
+    export PYTHON_ROOT=~/Python
+    export PYSPARK_PYTHON=${PYTHON_ROOT}/bin/python
+    export SPARK_YARN_USER_ENV="PYSPARK_PYTHON=Python/bin/python"
+    export PATH=${PYTHON_ROOT}/bin/:$PATH
+    export QUEUE=gpu
+
+    # for CPU mode:
+    # export QUEUE=default
+    # remove --conf spark.executorEnv.LD_LIBRARY_PATH
+    # remove --driver-library-path
+
+    # hadoop fs -rm -r mnist/csv2
+    ${SPARK_HOME}/bin/spark-submit \
+    --master yarn \
+    --deploy-mode cluster \
+    --queue ${QUEUE} \
+    --num-executors 4 \
+    --executor-memory 4G \
+    --archives hdfs:///user/${USER}/Python.zip#Python,mnist/mnist.zip#mnist \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
+    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    tensorflow/examples/mnist/mnist_data_setup.py \
+    --output mnist/csv2 \
+    --format csv2
+
+### Run distributed MNIST training (using Spark Streaming)
+
+    # for CPU mode:
+    # export QUEUE=default
+    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server"
+    # remove --driver-library-path
+
+    # create a folder for new streaming data to arrive
+    hadoop fs -mkdir stream_data
+
+    # hadoop fs -rm -r mnist_model stream_data/*
+    ${SPARK_HOME}/bin/spark-submit \
+    --master yarn \
+    --deploy-mode cluster \
+    --queue ${QUEUE} \
+    --num-executors 4 \
+    --executor-memory 27G \
+    --py-files tensorflow/tfspark.zip,tensorflow/examples/mnist/streaming/mnist_dist.py \
+    --conf spark.dynamicAllocation.enabled=false \
+    --conf spark.yarn.maxAppAttempts=1 \
+    --conf spark.streaming.stopGracefullyOnShutdown=true \
+    --archives hdfs:///user/${USER}/Python.zip#Python \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
+    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    tensorflow/examples/mnist/streaming/mnist_spark.py \
+    --images stream_data \
+    --format csv2 \
+    --mode train \
+    --model mnist_model
+
+    # make a temp copy of the data, so we can atomically move them into the stream_data input dir
+    hadoop fs -mkdir temp stream_data
+    hadoop fs -cp mnist/csv2/train/* temp
+
+    # drop data into the stream (monitor spark logs after each command to view behavior)
+    hadoop fs -mv temp/part-00000 stream_data
+    hadoop fs -mv temp/part-00001 stream_data
+    hadoop fs -mv temp/part-0000[2-9] stream_data
+
+    # shutdown job, since this normally runs forever, waiting for new data to arrive
+    # the host and port of the reservation server will be in the driver logs, e.g.
+    # "listening for reservations at ('gpbl191n01.blue.ygrid.yahoo.com', 38254)"
+    ${PYTHON_ROOT}/bin/python tensorflow/TensorFlowOnSpark/com/yahoo/ml/tf/reservation_client.py <host> <port>
+
+### Run distributed MNIST inference (using Spark Streaming)
+
+    # for CPU mode:
+    # export QUEUE=default
+    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server"
+    # remove --driver-library-path
+
+    # hadoop fs -rm -r -skipTrash predictions/* stream_data/*
+    ${SPARK_HOME}/bin/spark-submit \
+    --master yarn \
+    --deploy-mode cluster \
+    --queue ${QUEUE} \
+    --num-executors 4 \
+    --executor-memory 27G \
+    --py-files tensorflow/tfspark.zip,tensorflow/examples/mnist/streaming/mnist_dist.py \
+    --conf spark.dynamicAllocation.enabled=false \
+    --conf spark.yarn.maxAppAttempts=1 \
+    --conf spark.streaming.stopGracefullyOnShutdown=true \
+    --archives hdfs:///user/${USER}/Python.zip#Python \
+    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
+    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    tensorflow/examples/mnist/streaming/mnist_spark.py \
+    --images stream_data \
+    --format csv2 \
+    --mode inference \
+    --model mnist_model \
+    --output predictions/batch
+
+    # make a temp copy of the data, so we can atomically move them into the stream_data input dir
+    hadoop fs -mkdir temp stream_data
+    hadoop fs -cp mnist/csv2/test/* temp
+
+    # drop data into the stream (monitor spark logs after each command to view behavior)
+    hadoop fs -mv temp/part-00000 stream_data
+    hadoop fs -mv temp/part-00001 stream_data
+    hadoop fs -mv temp/part-0000[2-9] stream_data
+
+    # shutdown job, since this normally runs forever, waiting for new data to arrive
+    # Note: the host and port of the reservation server will be in the driver logs, e.g.
+    # "listening for reservations at ('<host>', <port>)"
+    ${PYTHON_ROOT}/bin/python tensorflow/TensorFlowOnSpark/com/yahoo/ml/tf/reservation_client.py <host> <port>
