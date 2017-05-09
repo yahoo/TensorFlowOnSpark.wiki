@@ -36,12 +36,18 @@ From your grid gateway, download/install Python into a local folder.  This insta
     # Note: add any extra dependencies here
     popd
 
+### Install TensorFlow (w/o RDMA Support)
+If you do not need RDMA support, you can just use `${PYTHON_ROOT}/bin/pip install tensorflow` to install the current version of the public TensorFlow package into your Python distribution.  If you need a specific version (e.g. Python 2.7 vs. 3.x, CPU vs. GPU, etc), you can [follow these instructions from the TensorFlow site](https://www.tensorflow.org/install/install_linux#InstallingNativePip).
+
 ### Install and compile TensorFlow w/ RDMA Support
+If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to download our modified version of TensorFlow and compile it as follows:
 
     git clone git@github.com:yahoo/tensorflow.git
     # For TensorFlow 0.12 w/ RDMA, checkout the 'yahoo' branch
     # For TensorFlow 1.0 w/ RDMA, checkout the 'jun_r1.0' branch
     # follow build instructions to install into ${PYTHON_ROOT}
+
+Note: RDMA support has now [been merged into TensorFlow/contrib](https://github.com/tensorflow/tensorflow/pull/8943).
 
 ### Install and compile Hadoop InputFormat/OutputFormat for TFRecords
 
