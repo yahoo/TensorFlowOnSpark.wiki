@@ -14,8 +14,7 @@ git submodule foreach --recursive git clean -dfx
 
 cd TensorFlowOnSpark 
 export TFoS_HOME=$(pwd)
-pushd src
-zip -r ../tfspark.zip *
+zip -r tfspark.zip tensorflowonspark
 popd
 ```
 
