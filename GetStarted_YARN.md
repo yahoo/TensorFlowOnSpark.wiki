@@ -70,8 +70,8 @@ Note: RDMA support has now [been merged into TensorFlow/contrib](https://github.
 Next, clone this repo and build a zip package for Spark:
 
     git clone git@github.com:yahoo/TensorFlowOnSpark.git
-    pushd TensorFlowOnSpark/src
-    zip -r ../tfspark.zip *
+    pushd TensorFlowOnSpark
+    zip -r tfspark.zip tensorflowonspark
     popd
 
 ## Run MNIST example
