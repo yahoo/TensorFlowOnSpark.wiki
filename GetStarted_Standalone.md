@@ -3,25 +3,17 @@
 We illustrate how to apply TensorFlowOnSpark in a standalone Spark
 cluster, which is installed on your local machine. 
 
-### 1. Clone TensorFlowOnOnSpark code.
+### 1. Clone TensorFlowOnOnSpark code
 
 ```
-git clone --recurse-submodules https://github.com/yahoo/TensorFlowOnSpark.git
+git clone https://github.com/yahoo/TensorFlowOnSpark.git
 cd TensorFlowOnSpark
-git submodule init
-git submodule update --force
-git submodule foreach --recursive git clean -dfx
-
-cd TensorFlowOnSpark 
-export TFoS_HOME=$(pwd)
-zip -r tfspark.zip tensorflowonspark
-popd
 ```
 
 ### 2. Install Spark
 
-install Apache Spark 1.6.0 per instruction at http://spark.apache.org/downloads.html.
-
+Download Apache Spark per [instructions](http://spark.apache.org/downloads.html).
+Note: we use version 1.6.0 here, but you can install a later version if you like.
 ```
 ${TFoS_HOME}/scripts/local-setup-spark.sh
 rm spark-1.6.0-bin-hadoop2.6.tar
@@ -29,21 +21,24 @@ export SPARK_HOME=$(pwd)/spark-1.6.0-bin-hadoop2.6
 export PATH=${SPARK_HOME}/bin:${PATH}
 ```
 
+### 3. Install TensorFlow and TensorFlowOnSpark
 
-### 3. Installing TensorFlow from Binary
+Please build and install TensorFlow per [instructions](https://www.tensorflow.org/get_started/os_setup).
 
-
-Please build and install TensorFlow per [instruction](https://www.tensorflow.org/get_started/os_setup).
-
-On Mac OS, for example, you could install TensorFlow as below:
+For example, using the pip install method, you should be able to install TensorFlow as follows:
 ```
-export TF_BINARY_URL=https://storage.googleapis.com/tensorflow/mac/cpu/tensorflow-0.12.1-py2-none-any.whl
-sudo pip install --upgrade $TF_BINARY_URL
+sudo pip install --upgrade tensorflow
+sudo pip install --upgrade tensorflowonspark
 ```
 
-Test TensorFlow:
+To view the installed packages:
 ```
-# download MNIST files, if not already done
+pip list
+```
+
+### 4. Download MNIST data
+
+```
 mkdir ${TFoS_HOME}/mnist
 pushd ${TFoS_HOME}/mnist
 curl -O "http://yann.lecun.com/exdb/mnist/train-images-idx3-ubyte.gz"
@@ -51,32 +46,34 @@ curl -O "http://yann.lecun.com/exdb/mnist/train-labels-idx1-ubyte.gz"
 curl -O "http://yann.lecun.com/exdb/mnist/t10k-images-idx3-ubyte.gz"
 curl -O "http://yann.lecun.com/exdb/mnist/t10k-labels-idx1-ubyte.gz"
 popd
-
-python ${TFoS_HOME}/tensorflow/tensorflow/examples/tutorials/mnist/mnist_with_summaries.py --data_dir ${TFoS_HOME}/mnist
 ```
 
+### 5. Launch [standalone Spark cluster](http://spark.apache.org/docs/latest/spark-standalone.html)
 
-### 4. Launch [standalone Spark cluster](http://spark.apache.org/docs/latest/spark-standalone.html)
-
-Start master:
-```
-${SPARK_HOME}/sbin/start-master.sh
-```
-Start one or more workers and connect them to the master via master-spark-URL.
-Go to [MasterWebUI](http://127.0.0.1:8080), make sure that you have the exact number of workers launched.
 ```
 export MASTER=spark://$(hostname):7077
 export SPARK_WORKER_INSTANCES=2
 export CORES_PER_WORKER=1 
 export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES})) 
-${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
+${SPARK_HOME}/sbin/start-master.sh; ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
+```
+Go to [MasterWebUI](http://127.0.0.1:8080), make sure that you have the exact number of workers launched.
+
+### 5. Test Pypark, TensorFlow, and TensorFlowOnSpark
+
+Start a pyspark shell and import tensorflow and tensorflowonspark.  If everything is setup correctly, you shouldn't see any errors.
+```
+pyspark
+>>> import tensorflow as tf
+>>> from tensorflowonspark import TFCluster
+>>> exit()
 ```
 
-### 5. Convert the MNIST zip files 
+### 5. Convert the MNIST zip files using Spark
 
 ```
 cd ${TFoS_HOME}
-rm -rf examples/mnist/csv
+# rm -rf examples/mnist/csv
 ${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
 ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
@@ -91,7 +88,7 @@ ls -lR examples/mnist/csv
 # rm -rf mnist_model
 ${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
---py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
+--py-files ${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
 --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
@@ -112,7 +109,7 @@ ls -l mnist_model
 # rm -rf predictions
 ${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
---py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
+--py-files ${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
 --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME" \
@@ -158,7 +155,7 @@ PYSPARK_DRIVER_PYTHON_OPTS="notebook --no-browser --ip=`hostname`" \
 pyspark  --master ${MASTER} \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
---py-files ${TFoS_HOME}/tfspark.zip,${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
+--py-files ${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
 --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME"
 ```
 
@@ -167,6 +164,5 @@ Launch a browser to access [notebook](http://localhost:8888/notebooks/TFOS_spark
 ### 8. Shutdown Spark cluster
 
 ```
-${SPARK_HOME}/sbin/stop-slave.sh
-${SPARK_HOME}/sbin/stop-master.sh
+${SPARK_HOME}/sbin/stop-slave.sh; ${SPARK_HOME}/sbin/stop-master.sh
 ```
