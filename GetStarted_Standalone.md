@@ -8,6 +8,7 @@ cluster, which is installed on your local machine.
 ```
 git clone https://github.com/yahoo/TensorFlowOnSpark.git
 cd TensorFlowOnSpark
+export TFoS_HOME=$(pwd)
 ```
 
 ### Install Spark
