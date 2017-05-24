@@ -3,14 +3,14 @@
 We illustrate how to apply TensorFlowOnSpark in a standalone Spark
 cluster, which is installed on your local machine. 
 
-### 1. Clone TensorFlowOnOnSpark code
+### Clone TensorFlowOnOnSpark code
 
 ```
 git clone https://github.com/yahoo/TensorFlowOnSpark.git
 cd TensorFlowOnSpark
 ```
 
-### 2. Install Spark
+### Install Spark
 
 Download Apache Spark per [instructions](http://spark.apache.org/downloads.html).
 Note: we use version 1.6.0 here, but you can install a later version if you like.
@@ -21,7 +21,7 @@ export SPARK_HOME=$(pwd)/spark-1.6.0-bin-hadoop2.6
 export PATH=${SPARK_HOME}/bin:${PATH}
 ```
 
-### 3. Install TensorFlow and TensorFlowOnSpark
+### Install TensorFlow and TensorFlowOnSpark
 
 Please build and install TensorFlow per [instructions](https://www.tensorflow.org/get_started/os_setup).
 
@@ -36,7 +36,7 @@ To view the installed packages:
 pip list
 ```
 
-### 4. Download MNIST data
+### Download MNIST data
 
 ```
 mkdir ${TFoS_HOME}/mnist
@@ -48,7 +48,7 @@ curl -O "http://yann.lecun.com/exdb/mnist/t10k-labels-idx1-ubyte.gz"
 popd
 ```
 
-### 5. Launch [standalone Spark cluster](http://spark.apache.org/docs/latest/spark-standalone.html)
+### Launch [standalone Spark cluster](http://spark.apache.org/docs/latest/spark-standalone.html)
 
 ```
 export MASTER=spark://$(hostname):7077
@@ -59,7 +59,7 @@ ${SPARK_HOME}/sbin/start-master.sh; ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_
 ```
 Go to [MasterWebUI](http://127.0.0.1:8080), make sure that you have the exact number of workers launched.
 
-### 5. Test Pypark, TensorFlow, and TensorFlowOnSpark
+### Test Pypark, TensorFlow, and TensorFlowOnSpark
 
 Start a pyspark shell and import tensorflow and tensorflowonspark.  If everything is setup correctly, you shouldn't see any errors.
 ```
@@ -69,7 +69,7 @@ pyspark
 >>> exit()
 ```
 
-### 5. Convert the MNIST zip files using Spark
+### Convert the MNIST zip files using Spark
 
 ```
 cd ${TFoS_HOME}
@@ -82,7 +82,7 @@ ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
 ls -lR examples/mnist/csv
 ```
 
-### 6. Run distributed MNIST training (using feed_dict)
+### Run distributed MNIST training (using feed_dict)
 
 ```
 # rm -rf mnist_model
@@ -103,7 +103,7 @@ ${TFoS_HOME}/examples/mnist/spark/mnist_spark.py \
 ls -l mnist_model
 ```
 
-### 7. Run distributed MNIST inference (using feed_dict)
+### Run distributed MNIST inference (using feed_dict)
 
 ```
 # rm -rf predictions
@@ -140,7 +140,7 @@ The prediction result should look like:
 2017-02-10T23:29:17.010026 Label: 0, Prediction: 0
 ```
 
-### 7. Interactive Learning with Jupyter Notebook
+### Interactive Learning with Jupyter Notebook
 
 Install additional software required by Jupyter Notebooks.
 ```
@@ -161,7 +161,7 @@ pyspark  --master ${MASTER} \
 
 Launch a browser to access [notebook](http://localhost:8888/notebooks/TFOS_spark_demo.ipynb)
 
-### 8. Shutdown Spark cluster
+### Shutdown Spark cluster
 
 ```
 ${SPARK_HOME}/sbin/stop-slave.sh; ${SPARK_HOME}/sbin/stop-master.sh
