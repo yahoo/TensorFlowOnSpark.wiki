@@ -133,6 +133,8 @@ Next, clone this repo and build a zip package for Spark:
 
 ### Run distributed MNIST training (using feed_dict)
 
+**Note**: this requires adding the paths to `libjvm.so` and `libhdfs.so` to the `spark.executorEnv.LD_LIBRARY_PATH`.  If these files are in different locations in your environment, just modify the command lines below accordingly.
+
     # for CPU mode:
     # export QUEUE=default
     # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
