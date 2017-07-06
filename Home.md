@@ -6,7 +6,7 @@ Please see LICENSE file in the project root for terms.
 
 * [Overview](../blob/master/README.md)
   * [Background, Architecture and Interface](http://yahoohadoop.tumblr.com/post/157196317141/open-sourcing-tensorflowonspark-distributed-deep)
-  * Presentations @ [ScaledML 2017](https://github.com/yahoo/tensorflowonspark/wiki/TensorFlowOnSpark_scaleml.pdf)
+  * Presentations @ [Spark Summit 2017](https://github.com/yahoo/tensorflowonspark/wiki/TensorFlowOnSpark_SS2017.pdf),  [ScaledML 2017](https://github.com/yahoo/tensorflowonspark/wiki/TensorFlowOnSpark_scaleml.pdf)
 
 * Get Started Guides
   * [Start TensorFlowOnSpark on a Standalone Cluster](GetStarted_standalone) installed locally
