@@ -48,8 +48,7 @@ if __name__ == '__main__':
     num_ps = 1
     tensorboard = True
 
-    cluster = TFCluster.reserve(sc, num_executors, num_ps, tensorboard, TFCluster.InputMode.TENSORFLOW)
-    cluster.start(main_fun, sys.argv)
+    cluster = TFCluster.run(sc, main_fun, sys.argv, num_executors, num_ps, tensorboard, TFCluster.InputMode.TENSORFLOW)
     cluster.shutdown()
 ```
 

@@ -65,8 +65,8 @@ hadoop fs -ls mnist/tfr
 Train a DNN model, and test using mnist dataset located at HDFS folder /user/root/mnist/tfr/train. 
 
 ```
-pushd ${TFoS_HOME}/src
-zip -r ${TFoS_HOME}/tfspark.zip *
+pushd ${TFoS_HOME}
+zip -r tfspark.zip tensorflowonspark
 popd
 
 #adjust these setting per instance types
