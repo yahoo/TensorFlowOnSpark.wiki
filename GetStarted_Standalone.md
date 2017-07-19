@@ -28,8 +28,8 @@ Please build and install TensorFlow per [instructions](https://www.tensorflow.or
 
 For example, using the pip install method, you should be able to install TensorFlow as follows:
 ```
-sudo pip install --upgrade tensorflow
-sudo pip install --upgrade tensorflowonspark
+sudo pip install tensorflow
+sudo pip install tensorflowonspark
 ```
 
 To view the installed packages:
