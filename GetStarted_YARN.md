@@ -7,11 +7,18 @@ Please see LICENSE file in the project root for terms.
 
 Before you start, you should already be familiar with TensorFlow and have access to a Hadoop grid with Spark installed.  If your grid has GPU nodes, they must have cuda installed locally.
 
-### Install Python 2.7
+### Install Python (w/ grid node access):
 
-From your grid gateway, download/install Python into a local folder.  This installation of Python will be distributed to the Spark executors, so that any custom dependencies, including TensorFlow, will be available to the executors.
+If you have access privileges to install/update the Python distribution on your grid nodes, just ensure that you have Python 2.7+ or 3.5+ installed on each node.  Then, you can `pip install tensorflow tensorflowonspark` on each node (along with any other dependencies you might need for your application).
 
-    # download and extract Python 2.7
+### Install Python (w/o grid node access):
+
+If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follows:
+
+#### Download/Compile Python
+From your grid gateway, download/install Python into a local folder.
+
+    # download and extract Python (using 2.7.12 here as an example)
     export PYTHON_ROOT=~/Python
     curl -O https://www.python.org/ftp/python/2.7.12/Python-2.7.12.tgz
     tar -xvf Python-2.7.12.tgz
@@ -31,25 +38,17 @@ From your grid gateway, download/install Python into a local folder.  This insta
     bin/python get-pip.py
     rm get-pip.py
 
-    # install tensorflow (and any custom dependencies)
-    ${PYTHON_ROOT}/bin/pip install pydoop
-    # Note: add any extra dependencies here
+    # Note: add any extra dependencies here, e.g.
+    # ${PYTHON_ROOT}/bin/pip install pydoop
     popd
 
-### Install TensorFlow (w/o RDMA Support)
+#### Install TensorFlow (w/o RDMA Support)
 If you do not need RDMA support, you can just use `${PYTHON_ROOT}/bin/pip install tensorflow` to install the current version of the public TensorFlow package into your Python distribution.  If you need a specific version (e.g. Python 2.7 vs. 3.x, CPU vs. GPU, etc), you can [follow these instructions from the TensorFlow site](https://www.tensorflow.org/install/install_linux#InstallingNativePip).
 
-### Install and compile TensorFlow w/ RDMA Support
+#### Compile and Install TensorFlow w/ RDMA Support
 If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to [compile the source](https://www.tensorflow.org/install/install_sources). You should enable [the Verbs option](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/contrib/verbs/README.md). 
 
-### Install and compile Hadoop InputFormat/OutputFormat for TFRecords
-
-    git clone https://github.com/tensorflow/ecosystem.git
-    # follow build instructions to generate tensorflow-hadoop-1.0-SNAPSHOT.jar
-    # copy jar to HDFS for easier reference
-    hadoop fs -put tensorflow-hadoop-1.0-SNAPSHOT.jar
-
-### Create a Python w/ TensorFlow zip package for Spark
+#### Create a Python.zip package for Spark
 
     pushd "${PYTHON_ROOT}"
     zip -r Python.zip *
@@ -67,6 +66,15 @@ Next, clone this repo and build a zip package for Spark:
     zip -r tfspark.zip tensorflowonspark
     popd
 
+### Install and compile Hadoop InputFormat/OutputFormat for TFRecords
+
+Note: This step is only required if you wish to read/write TFRecords directly from Spark.
+
+    git clone https://github.com/tensorflow/ecosystem.git
+    # follow build instructions to generate tensorflow-hadoop-1.0-SNAPSHOT.jar
+    # copy jar to HDFS for easier reference
+    hadoop fs -put tensorflow-hadoop-1.0-SNAPSHOT.jar
+
 ## Run MNIST example
 
 ### Download/zip the MNIST dataset
@@ -82,6 +90,8 @@ Next, clone this repo and build a zip package for Spark:
 
 ### Convert the MNIST zip files into HDFS files
 
+**Note: TensorFlow requires the paths to `libcuda*.so`, `libjvm.so`, and `libhdfs.so` libraries to be set in the `spark.executorEnv.LD_LIBRARY_PATH`.  If these files are in different locations in your environment, just modify the export lines below.**
+
     # set environment variables (if not already done)
     export PYTHON_ROOT=~/Python
     export LD_LIBRARY_PATH=${PATH}
@@ -90,10 +100,15 @@ Next, clone this repo and build a zip package for Spark:
     export PATH=${PYTHON_ROOT}/bin/:$PATH
     export QUEUE=gpu
     
+    # set paths to libjvm.so, libhdfs.so, and libcuda*.so
+    #export LIB_HDFS=/opt/cloudera/parcels/CDH/lib64                      # for CDH (per @wangyum)
+    export LIB_HDFS=$HADOOP_PREFIX/lib/native/Linux-amd64-64
+    export LIB_JVM=$JAVA_HOME/jre/lib/amd64/server
+    export LIB_CUDA=/usr/local/cuda-7.5/lib64
+
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH \
-    # remove --driver-library-path \
+    # remove references to $LIB_CUDA
     
     # save images and labels as CSV files
     ${SPARK_HOME}/bin/spark-submit \
@@ -103,13 +118,13 @@ Next, clone this repo and build a zip package for Spark:
     --num-executors 4 \
     --executor-memory 4G \
     --archives hdfs:///user/${USER}/Python.zip#Python,mnist/mnist.zip#mnist \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/mnist_data_setup.py \
     --output mnist/csv \
     --format csv
 
-    # save images and labels as TFRecords
+    # save images and labels as TFRecords (OPTIONAL)
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
     --deploy-mode cluster \
@@ -118,23 +133,17 @@ Next, clone this repo and build a zip package for Spark:
     --executor-memory 4G \
     --archives hdfs:///user/${USER}/Python.zip#Python,mnist/mnist.zip#mnist \
     --jars hdfs:///user/${USER}/tensorflow-hadoop-1.0-SNAPSHOT.jar \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/mnist_data_setup.py \
     --output mnist/tfr \
     --format tfr
 
 ### Run distributed MNIST training (using feed_dict)
 
-**Note**: this requires adding the paths to `libjvm.so` and `libhdfs.so` to the `spark.executorEnv.LD_LIBRARY_PATH`.  If these files are in different locations in your environment, just modify the command lines below accordingly.
-
     # for CPU mode:
     # export QUEUE=default
-    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
-    # remove --driver-library-path \
-    
-    # for CDH (per @wangyum)
-    # set "--conf spark.executorEnv.LD_LIBRARY_PATH="/opt/cloudera/parcels/CDH/lib64:$JAVA_HOME/jre/lib/amd64/server"
+    # remove references to $LIB_CUDA
 
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
@@ -147,8 +156,8 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/spark/mnist_spark.py \
     --images mnist/csv/train/images \
     --labels mnist/csv/train/labels \
@@ -168,8 +177,8 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/spark/mnist_spark.py \
     --images mnist/csv/test/images \
     --labels mnist/csv/test/labels \
@@ -181,11 +190,7 @@ Next, clone this repo and build a zip package for Spark:
 
     # for CPU mode:
     # export QUEUE=default
-    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server" \
-    # remove --driver-library-path \
-
-    # for CDH (per @wangyum)
-    # set "--conf spark.executorEnv.LD_LIBRARY_PATH="/opt/cloudera/parcels/CDH/lib64:$JAVA_HOME/jre/lib/amd64/server"
+    # remove references to $LIB_CUDA
 
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
@@ -198,8 +203,8 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/tf/mnist_spark.py \
     --images mnist/tfr/train \
     --format tfr \
@@ -220,8 +225,8 @@ Next, clone this repo and build a zip package for Spark:
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/tf/mnist_spark.py \
     --images mnist/tfr/test \
     --mode inference \
@@ -243,10 +248,15 @@ Since streaming data arrives over time, we need to produce a version of the data
     export PATH=${PYTHON_ROOT}/bin/:$PATH
     export QUEUE=gpu
 
+    # set paths to libjvm.so, libhdfs.so, and libcuda*.so
+    #export LIB_HDFS=/opt/cloudera/parcels/CDH/lib64                      # for CDH (per @wangyum)
+    export LIB_HDFS=$HADOOP_PREFIX/lib/native/Linux-amd64-64
+    export LIB_JVM=$JAVA_HOME/jre/lib/amd64/server
+    export LIB_CUDA=/usr/local/cuda-7.5/lib64
+
     # for CPU mode:
     # export QUEUE=default
-    # remove --conf spark.executorEnv.LD_LIBRARY_PATH
-    # remove --driver-library-path
+    # remove references to $LIB_CUDA
 
     # hadoop fs -rm -r mnist/csv2
     ${SPARK_HOME}/bin/spark-submit \
@@ -256,8 +266,8 @@ Since streaming data arrives over time, we need to produce a version of the data
     --num-executors 4 \
     --executor-memory 4G \
     --archives hdfs:///user/${USER}/Python.zip#Python,mnist/mnist.zip#mnist \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/mnist_data_setup.py \
     --output mnist/csv2 \
     --format csv2
@@ -266,8 +276,7 @@ Since streaming data arrives over time, we need to produce a version of the data
 
     # for CPU mode:
     # export QUEUE=default
-    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server"
-    # remove --driver-library-path
+    # remove references to $LIB_CUDA
 
     # create a folder for new streaming data to arrive
     hadoop fs -mkdir stream_data
@@ -284,8 +293,8 @@ Since streaming data arrives over time, we need to produce a version of the data
     --conf spark.yarn.maxAppAttempts=1 \
     --conf spark.streaming.stopGracefullyOnShutdown=true \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/streaming/mnist_spark.py \
     --images stream_data \
     --format csv2 \
@@ -310,8 +319,7 @@ Since streaming data arrives over time, we need to produce a version of the data
 
     # for CPU mode:
     # export QUEUE=default
-    # set --conf spark.executorEnv.LD_LIBRARY_PATH="$JAVA_HOME/jre/lib/amd64/server"
-    # remove --driver-library-path
+    # remove references to $LIB_CUDA
 
     # hadoop fs -rm -r -skipTrash predictions/* stream_data/*
     ${SPARK_HOME}/bin/spark-submit \
@@ -325,8 +333,8 @@ Since streaming data arrives over time, we need to produce a version of the data
     --conf spark.yarn.maxAppAttempts=1 \
     --conf spark.streaming.stopGracefullyOnShutdown=true \
     --archives hdfs:///user/${USER}/Python.zip#Python \
-    --conf spark.executorEnv.LD_LIBRARY_PATH="/usr/local/cuda-7.5/lib64:$JAVA_HOME/jre/lib/amd64/server" \
-    --driver-library-path="/usr/local/cuda-7.5/lib64" \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
     TensorFlowOnSpark/examples/mnist/streaming/mnist_spark.py \
     --images stream_data \
     --format csv2 \
