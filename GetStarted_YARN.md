@@ -199,7 +199,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     --queue ${QUEUE} \
     --num-executors 4 \
     --executor-memory 27G \
-    --py-files TensorFlowOnSpark/tfspark.zip,tensorflow/examples/mnist/tf/mnist_dist.py \
+    --py-files TensorFlowOnSpark/tfspark.zip,TensorFlowOnSpark/examples/mnist/tf/mnist_dist.py \
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.yarn.maxAppAttempts=1 \
     --archives hdfs:///user/${USER}/Python.zip#Python \
