@@ -21,5 +21,5 @@ Because we assume that one executor hosts only one TF node, you will encounter t
 #### Why does MNIST example hang?
 
 There are two main causes for this symptom:
-1. In Hadoop/YARN environments, you are likely missing the path to the `libhdfs.so` in your `spark.executorEnv.LD_LIBRARY_PATH`.  TensorFlow 1.1+ requires this to be set, and unfortunately, it just silently hangs at Session creation time (and model/checkpoint creation) if it cannot find this library.
+1. In Hadoop/YARN environments, you are likely missing the path to the `libhdfs.so` in your `spark.executorEnv.LD_LIBRARY_PATH`.  TensorFlow 1.1+ requires this to be set.
 2. If you are using different settings than the original example, you may need to increase the amount of data being fed to the cluster with the `--epochs` argument, and you may need to increase the `--steps` argument accordingly.
