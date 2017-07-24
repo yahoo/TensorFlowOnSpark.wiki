@@ -1,5 +1,3 @@
-## Conversion Guide
-
 The process of converting an existing TensorFlow application is fairly simple.  
 We have included several sample TensorFlow applications in this repo to 
 illustrate the conversion steps. 
