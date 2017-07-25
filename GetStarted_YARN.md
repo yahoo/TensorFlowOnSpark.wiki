@@ -93,7 +93,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
 **Note: TensorFlow requires the paths to `libcuda*.so`, `libjvm.so`, and `libhdfs.so` libraries to be set in the `spark.executorEnv.LD_LIBRARY_PATH`.  If these files are in different locations in your environment, just modify the export lines below.**
 
     # set environment variables (if not already done)
-    export PYTHON_ROOT=~/Python
+    export PYTHON_ROOT=./Python
     export LD_LIBRARY_PATH=${PATH}
     export PYSPARK_PYTHON=${PYTHON_ROOT}/bin/python
     export SPARK_YARN_USER_ENV="PYSPARK_PYTHON=Python/bin/python"
@@ -242,7 +242,7 @@ Spark also includes a [streaming mode](http://spark.apache.org/docs/latest/strea
 Since streaming data arrives over time, we need to produce a version of the data that encodes the images with the labels.  For simplicity, we use a simple concatenation of the label with the image CSV, joined by a pipe '|' character.
 
     # set environment variables (if not already done)
-    export PYTHON_ROOT=~/Python
+    export PYTHON_ROOT=./Python
     export PYSPARK_PYTHON=${PYTHON_ROOT}/bin/python
     export SPARK_YARN_USER_ENV="PYSPARK_PYTHON=Python/bin/python"
     export PATH=${PYTHON_ROOT}/bin/:$PATH
