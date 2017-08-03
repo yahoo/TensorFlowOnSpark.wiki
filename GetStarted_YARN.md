@@ -57,9 +57,9 @@ If you have an environment which supports RDMA, and you wish to take advantage o
     # copy this Python distribution into HDFS
     hadoop fs -put ${PYTHON_ROOT}/Python.zip
 
-### Install TensorFlowOnSpark
+#### Install TensorFlowOnSpark
 
-Next, clone this repo and build a zip package for Spark:
+If you did not `pip install tensorflowonspark` into your Python distribution, you can clone this repo and build a zip package for Spark that will be shipped at execution time.  This has the advantage that you can make updates to the code without re-installing it on all your grid nodes:
 
     git clone git@github.com:yahoo/TensorFlowOnSpark.git
     pushd TensorFlowOnSpark
