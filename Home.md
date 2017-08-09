@@ -12,5 +12,5 @@ Please see LICENSE file in the project root for terms.
   * [Start TensorFlowOnSpark on a Standalone Cluster](GetStarted_standalone) installed locally
   * [Start TensorFlowOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built machine image 
   * [Start TensorFlowOnSpark on Hadoop Cluster](GetStarted_YARN) 
-  * [Conversion of TensorFlow apps](Conversion)
+  * [Conversion of TensorFlow apps](Conversion-Guide)
   * [Create your own TensorFlowOnSpark Amazon machine image](Create_AMI)
