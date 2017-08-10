@@ -23,4 +23,4 @@ Because we assume that one executor hosts only one TF node, you will encounter t
 There are several possible causes for this symptom:
 1. In Hadoop/YARN environments, you are likely missing the path to the `libhdfs.so` in your `spark.executorEnv.LD_LIBRARY_PATH`.  TensorFlow 1.1+ requires this to be set.
 2. If you are using different settings than the original example, you may need to increase the amount of data being fed to the cluster with the `--epochs` argument, and you may need to increase the `--steps` argument accordingly.
-3. In some environments, the `hostname` returned for the cluster_spec is not routable, so the TF nodes cannot connect to each other.  There was a PR (merged 20170728) to switch to using IP addresses.
+3. In some environments, the `hostname` returned for the `cluster_spec` is not routable, so the TF nodes cannot connect to each other to form the cluster.  There was a PR (#109, merged 20170728) to switch to using IP addresses internally, so you may need to update your version of TFoS.
