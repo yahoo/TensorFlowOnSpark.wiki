@@ -1,7 +1,6 @@
-## Running TensorFlowOnSpark Locally 
+## Running TensorFlowOnSpark on a Spark Standalone cluster
 
-We illustrate how to apply TensorFlowOnSpark in a standalone Spark
-cluster, which is installed on your local machine. 
+We illustrate how to use TensorFlowOnSpark on a Spark Standalone cluster running on a single machine.  Note that TensorFlowOnSpark does not work in Spark Local (single-process) mode, since it expects the executors to be running in separate processes.
 
 ### Clone TensorFlowOnOnSpark code
 
