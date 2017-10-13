@@ -14,3 +14,6 @@ Please see LICENSE file in the project root for terms.
   * [Start TensorFlowOnSpark on Hadoop Cluster](GetStarted_YARN) 
   * [Conversion of TensorFlow apps](Conversion-Guide)
   * [Create your own TensorFlowOnSpark Amazon machine image](Create_AMI)
+
+* References
+  * [API Documentation](https://yahoo.github.io/TensorFlowOnSpark/)
