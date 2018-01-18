@@ -42,6 +42,8 @@ From your grid gateway, download/install Python into a local folder.
     # ${PYTHON_ROOT}/bin/pip install pydoop
     popd
 
+**Note**: @matiji66 has [reported](https://github.com/yahoo/TensorFlowOnSpark/issues/33#issuecomment-358170617) potential issues with compiling Python with ZLIB and SSL, which can manifest as a MNIST job hang. If you see something similar, you can try following the instructions in that thread (which originated from [this blog](http://www.360doc.com/content/17/0524/14/41381374_656767424.shtml)).
+
 #### Install TensorFlow (w/o RDMA Support)
 If you do not need RDMA support, you can just use `${PYTHON_ROOT}/bin/pip install tensorflow` to install the current version of the public TensorFlow package into your Python distribution.  If you need a specific version (e.g. Python 2.7 vs. 3.x, CPU vs. GPU, etc), you can [follow these instructions from the TensorFlow site](https://www.tensorflow.org/install/install_linux#InstallingNativePip).
 
@@ -90,7 +92,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
 
 ### Convert the MNIST zip files into HDFS files
 
-**Note: TensorFlow requires the paths to `libcuda*.so`, `libjvm.so`, and `libhdfs.so` libraries to be set in the `spark.executorEnv.LD_LIBRARY_PATH`.  If these files are in different locations in your environment, just modify the export lines below.**
+**Note: TensorFlow requires the paths to `libcuda*.so`, `libjvm.so`, and `libhdfs.so` libraries to be set in the `spark.executorEnv.LD_LIBRARY_PATH`.**  If these files are in different locations in your environment, just modify the export lines below.
 
     # set environment variables (if not already done)
     export PYTHON_ROOT=./Python
@@ -102,9 +104,9 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     
     # set paths to libjvm.so, libhdfs.so, and libcuda*.so
     #export LIB_HDFS=/opt/cloudera/parcels/CDH/lib64                      # for CDH (per @wangyum)
-    export LIB_HDFS=$HADOOP_PREFIX/lib/native/Linux-amd64-64
-    export LIB_JVM=$JAVA_HOME/jre/lib/amd64/server
-    export LIB_CUDA=/usr/local/cuda-7.5/lib64
+    export LIB_HDFS=$HADOOP_PREFIX/lib/native/Linux-amd64-64              # path to libhdfs.so, for TF acccess to HDFS
+    export LIB_JVM=$JAVA_HOME/jre/lib/amd64/server                        # path to libjvm.so
+    export LIB_CUDA=/usr/local/cuda-7.5/lib64                             # for GPUs only
 
     # for CPU mode:
     # export QUEUE=default
