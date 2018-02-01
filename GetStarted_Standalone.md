@@ -1,6 +1,6 @@
-## Running TensorFlowOnSpark on a Spark Standalone cluster
+## Running TensorFlowOnSpark on a Spark Standalone cluster (Single Host)
 
-We illustrate how to use TensorFlowOnSpark on a Spark Standalone cluster running on a single machine.  Note that TensorFlowOnSpark does not work in Spark Local (single-process) mode, since it expects the executors to be running in separate processes.
+We illustrate how to use TensorFlowOnSpark on a **Spark Standalone cluster running on a single machine**.  Note that TensorFlowOnSpark does not work in Spark Local (single-process) mode, since it expects the executors to be running in separate processes.
 
 ### Clone TensorFlowOnOnSpark code
 
@@ -166,3 +166,11 @@ Launch a browser to access [notebook](http://localhost:8888/notebooks/TFOS_spark
 ```
 ${SPARK_HOME}/sbin/stop-slave.sh; ${SPARK_HOME}/sbin/stop-master.sh
 ```
+
+## Running TensorFlowOnSpark on a Spark Standalone cluster (Multiple Host)
+
+For multi-host Spark Standalone clusters, you will still need some form of distributed filesystem that spans the multiple hosts, which in many cases is HDFS.  If your setup uses HDFS, TensorFlow requires you to add the path to the `libhdfs.so` file to your `LD_LIBRARY_PATH` in order for it to read/write files to HDFS.  This can be done on the Spark executors by adding the following config to your spark-submit commands:
+```
+--conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_HDFS
+```
+where you can set `LIB_HDFS` to the path to `libhdfs.so` on your setup.
