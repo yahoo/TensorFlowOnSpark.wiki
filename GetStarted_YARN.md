@@ -13,7 +13,7 @@ If you have access privileges to install/update the Python distribution on your 
 
 ### Install Python (w/o grid node access):
 
-If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follows:
+If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follow.  Note: we're using Python 2.7.12 here as an example, but TensorFlowOnSpark also supports versions 3.5 or later.
 
 #### Download/Compile Python
 From your grid gateway, download/install Python into a local folder.
@@ -48,7 +48,7 @@ From your grid gateway, download/install Python into a local folder.
 If you do not need RDMA support, you can just use `${PYTHON_ROOT}/bin/pip install tensorflow` to install the current version of the public TensorFlow package into your Python distribution.  If you need a specific version (e.g. Python 2.7 vs. 3.x, CPU vs. GPU, etc), you can [follow these instructions from the TensorFlow site](https://www.tensorflow.org/install/install_linux#InstallingNativePip).
 
 #### Compile and Install TensorFlow w/ RDMA Support
-If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to [compile the source](https://www.tensorflow.org/install/install_sources). You should enable [the Verbs option](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/contrib/verbs/README.md). 
+If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to [compile from source](https://www.tensorflow.org/install/install_sources) and enable [the Verbs option](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/contrib/verbs/README.md). 
 
 #### Create a Python.zip package for Spark
 
