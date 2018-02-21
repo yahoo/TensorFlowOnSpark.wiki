@@ -147,6 +147,7 @@ sudo pip install /tmp/tensorflow_pkg/tensorflow-*.whl
 
 Test TensorFlow:
 ```
+cd
 python
 > import tensorflow as tf
 ```
