@@ -7,9 +7,11 @@ For users who have existing Spark pipelines written in Scala, we now provide a S
 - TensorFlow models must be exported as a [SavedModel](https://www.tensorflow.org/programmers_guide/saved_model#overview_of_saving_and_restoring_models).
 - Due to Spark's lazy-evaluation model, this API currently only supports TensorFlow models which fit in the memory of your executors, i.e. each executor will run inferencing in a single, standalone instance of TensorFlow.  In other words, this API is "data-parallel", but not "model-parallel".  If you need "model-parallel" inferencing, you can use the TFoS Python API.
 
-### Build TFoS Scala Inference API
+### Build TensorFlow Ecosystem JAR
 
-First, [clone the TensorFlow Ecosystem repository](https://github.com/tensorflow/ecosystem) and follow the [build instructions](https://github.com/tensorflow/ecosystem/tree/master/hadoop) for the Hadoop MapReduce InputFormat/OutputFormat for TFRecords (including the `mvn install` step).  This jar provides custom Hadoop InputFormat and OutputFormat classes for TFRecords, which we use as a dependency.
+First, [clone the TensorFlow Ecosystem repository](https://github.com/tensorflow/ecosystem) and follow the [build instructions](https://github.com/tensorflow/ecosystem/tree/master/hadoop) for the Hadoop MapReduce InputFormat/OutputFormat for TFRecords.  We use this jar as a dependency, but since is not currently available in public Maven repositories, **you must `mvn install` the package into your local machine**, so it will be available as a dependency.
+
+### Build TFoS Scala Inference API
 
 Next, clone the TFoS repository and build the Scala API:
 ```
