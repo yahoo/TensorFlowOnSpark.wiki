@@ -12,12 +12,9 @@ export TFoS_HOME=$(pwd)
 
 ### Install Spark
 
-Download Apache Spark per [instructions](http://spark.apache.org/downloads.html).
-Note: we use version 1.6.0 here, but you can install a later version if you like.
+Download Apache Spark per [instructions](http://spark.apache.org/downloads.html).  When done, make sure you set the following environment variables:
 ```
-${TFoS_HOME}/scripts/local-setup-spark.sh
-rm spark-1.6.0-bin-hadoop2.6.tar
-export SPARK_HOME=$(pwd)/spark-1.6.0-bin-hadoop2.6
+export SPARK_HOME=<path to Spark>
 export PATH=${SPARK_HOME}/bin:${PATH}
 ```
 
