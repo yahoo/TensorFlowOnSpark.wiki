@@ -11,6 +11,11 @@ For users who have existing Spark pipelines written in Scala, we now provide a S
 
 First, [clone the TensorFlow Ecosystem repository](https://github.com/tensorflow/ecosystem) and follow the [build instructions](https://github.com/tensorflow/ecosystem/tree/master/hadoop) for the Hadoop MapReduce InputFormat/OutputFormat for TFRecords.  We use this jar as a dependency, but since is not currently available in public Maven repositories, **you must `mvn install` the package into your local machine**, so it will be available as a dependency.
 
+```
+cd <path_to_ecosystem>
+export ECOSYSTEM_HOME=$(pwd)
+```
+
 ### Build TFoS Scala Inference API
 
 Next, clone the TFoS repository and build the Scala API:
@@ -92,6 +97,7 @@ If you haven't already done so, run the following utility to convert the MNIST b
 cd ${TFoS_HOME}
 ${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
+--jars ${ECOSYSTEM_HOME}/target/tensorflow-hadoop-1.0-SNAPSHOT.jar \
 ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
 --output examples/mnist/tfr \
 --format tfr
