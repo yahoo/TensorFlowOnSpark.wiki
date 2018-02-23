@@ -76,7 +76,7 @@ saved_model_cli show --dir mnist_export --all
 
 ### Launch Spark Standalone Cluster
 
-If you shut down the cluster after training the MNIST model, start it up again for the following steps:
+If you had shut down the cluster after training the MNIST model, start it up again:
 ```
 export MASTER=spark://$(hostname):7077
 export SPARK_WORKER_INSTANCES=2
