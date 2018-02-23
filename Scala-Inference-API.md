@@ -74,6 +74,17 @@ You can confirm the model by using TensorFlow's `saved_model_cli` tool as follow
 saved_model_cli show --dir mnist_export --all
 ```
 
+### Launch Spark Standalone Cluster
+
+If you shut down the cluster after training the MNIST model, start it up again for the following steps:
+```
+export MASTER=spark://$(hostname):7077
+export SPARK_WORKER_INSTANCES=2
+export CORES_PER_WORKER=1 
+export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES})) 
+${SPARK_HOME}/sbin/start-master.sh; ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
+```
+
 ### Convert MNIST data to TFRecords
 
 If you haven't already done so, run the following utility to convert the MNIST binary data into TFRecord format.
@@ -119,6 +130,12 @@ Arguments:
 - `--output_mapping`: a JSON string which maps output Tensors to output DataFrame columns.
 - `--output`: path to save output DataFrame as JSON.
 - `--verbose`: invokes `DataFrame.show()` on the input DataFrame and prints the schema.
+
+### Shutdown Standalone Cluster
+
+```
+${SPARK_HOME}/sbin/start-master.sh; ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
+```
 
 ### Tensor Names, DataFrame Columns, and Signature Aliases
 
