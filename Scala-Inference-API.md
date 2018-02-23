@@ -97,9 +97,9 @@ If you haven't already done so, run the following utility to convert the MNIST b
 cd ${TFoS_HOME}
 ${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
---jars ${ECOSYSTEM_HOME}/target/tensorflow-hadoop-1.0-SNAPSHOT.jar \
+--jars ${ECOSYSTEM_HOME}/hadoop/target/tensorflow-hadoop-1.0-SNAPSHOT.jar \
 ${TFoS_HOME}/examples/mnist/mnist_data_setup.py \
---output examples/mnist/tfr \
+--output ${TFoS_HOME}/examples/mnist/tfr \
 --format tfr
 
 ls -lR examples/mnist/tfr
