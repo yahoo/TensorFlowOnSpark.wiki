@@ -110,7 +110,7 @@ ls -lR examples/mnist/tfr
 Now, you can run inferencing on the TFRecords on disk, using the Scala Inference API, as follows:
 ```
 # rm -Rf ${TFoS_HOME}/predictions; \
-time ${SPARK_HOME}/bin/spark-submit \
+${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
