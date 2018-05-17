@@ -5,6 +5,7 @@ For users who have existing Spark pipelines written in Scala, we now provide a S
 - This API is for inferencing only.  TensorFlow recommends using their Python API for model training.
 - TensorFlow's Java API is currently marked as "experimental" and is not covered by API stability guarantees, which may impact this API over time.
 - TensorFlow models must be exported as a [SavedModel](https://www.tensorflow.org/programmers_guide/saved_model#overview_of_saving_and_restoring_models).
+- Generally, the TensorFlow Java API version in the `pom.xml` should be equal to or greater than the TensorFlow Python version that generated the SavedModel.
 - Due to Spark's lazy-evaluation model, this API currently only supports TensorFlow models which fit in the memory of your executors, i.e. each executor will run inferencing in a single, standalone instance of TensorFlow.  In other words, this API is "data-parallel", but not "model-parallel".  If you need "model-parallel" inferencing, you can use the TFoS Python API.
 
 ### Build TensorFlow Ecosystem JAR
@@ -47,7 +48,7 @@ Then, export the SavedModel with a JSON-formatted signature definition:
 python ${TFoS_HOME}/examples/model_export.py \
 --model_dir mnist_model \
 --export_dir mnist_export \
---signatures '{"serving_default": { "inputs": { "img": "x" }, "outputs": { "pred": "prediction" }, "method_name": "predict"}}'
+--signatures '{"serving_default": { "inputs": { "img": "inputs/x" }, "outputs": { "pred": "prediction" }, "method_name": "predict"}}'
 ```
 
 If your signature definition is too unwieldy for the command line, you can also supply the JSON signature in a file:
@@ -56,7 +57,7 @@ cat >signatures.json <<EOF
 {
   "serving_default": {
     "inputs": {
-      "img": "x"
+      "img": "inputs/x"
     },
     "outputs": {
       "pred": "prediction"
@@ -120,8 +121,8 @@ target/tensorflowonspark-1.0-SNAPSHOT.jar \
 --export_dir ${TFoS_HOME}/mnist_export \
 --input ${TFoS_HOME}/mnist/tfr/test \
 --schema_hint 'struct<image:array<float>,label:array<float>>' \
---input_mapping '{"image": "x", "label": "y_"}' \
---output_mapping '{"prediction": "prediction", "Relu": "features"}' \
+--input_mapping '{"image": "inputs/x", "label": "inputs/y_"}' \
+--output_mapping '{"prediction": "prediction", "layer/hidden_layer/Relu": "features"}' \
 --output ${TFoS_HOME}/predictions \
 --verbose
 
