@@ -126,7 +126,7 @@ target/tensorflowonspark-1.0-SNAPSHOT.jar \
 --output ${TFoS_HOME}/predictions \
 --verbose
 
-less ${TFoS_HOME}/predictions/*
+less ${TFoS_HOME}/predictions/part-*
 ```
 
 Arguments:
