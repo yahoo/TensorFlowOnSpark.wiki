@@ -92,7 +92,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
 
 ### Convert the MNIST zip files into HDFS files
 
-**Note: TensorFlow requires the paths to `libcuda*.so`, `libjvm.so`, and `libhdfs.so` libraries to be set in the `spark.executorEnv.LD_LIBRARY_PATH`.**  If these files are in different locations in your environment, just modify the export lines below.
+**Note: TensorFlow requires the paths to `libcuda*.so`, `libjvm.so`, and `libhdfs.so` libraries to be set in the `spark.executorEnv.LD_LIBRARY_PATH`.**  If these files are in different locations in your environment, just modify the export lines below.  Also, in some environments, you may need to also set `spark.executorEnv.CLASSPATH=$(hadoop classpath --glob)`.
 
     # set environment variables (if not already done)
     export PYTHON_ROOT=./Python
