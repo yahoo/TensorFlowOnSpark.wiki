@@ -80,7 +80,7 @@ ls -lR examples/mnist/csv
 ```
 
 ### Run distributed MNIST training (using feed_dict)
-
+**Note**: In some environments, you may need to add the paths to `libcuda*.so`, `libjvm.so`, and `libhdfs.so` libraries to `spark.executorEnv.LD_LIBRARY_PATH` and set `spark.executorEnv.CLASSPATH=$(hadoop classpath --glob)`.
 ```
 # rm -rf mnist_model
 ${SPARK_HOME}/bin/spark-submit \
