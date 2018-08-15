@@ -103,6 +103,8 @@ mnist_estimator.py \
 --model s3://${BUCKET}/mnist_model \
 --data_dir=s3://${BUCKET}/MNIST-data \
 --steps 1000
+
+exit
 ```
 
 You should be able to view the TensorFlow logs in the "Executors" tab of the Spark UI.
