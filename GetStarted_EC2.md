@@ -8,9 +8,9 @@ Note: for simplicity, we will use default (or fairly loose) security settings.  
 
 Spark Standalone and TensorFlow clusters both require a distributed file system.  Luckily, both also provide native support for S3, which we will use for data and model storage.
 
-In the S3 Management Console, create a new S3 bucket using the default settings.
-In the IAM Console, create a new IAM role called `flintrock` for EC2 and attach the `AmazonS3FullAccess` policy.
-In the EC2 Console, if you haven't already done so, create a "Key Pair" to allow access to your instances.  Note the key pair name and save the PEM file.
+- In the S3 Management Console, create a new S3 bucket using the default settings.
+- In the IAM Console, create a new IAM role called `flintrock` for EC2 and attach the `AmazonS3FullAccess` policy.
+- In the EC2 Console, if you haven't already done so, create a "Key Pair" to allow access to your instances.  Note the key pair name and save the PEM file.
 
 ### Set up a Spark Standalone cluster on EC2
 
