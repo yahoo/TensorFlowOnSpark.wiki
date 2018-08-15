@@ -88,7 +88,7 @@ export MASTER=spark://$(hostname):7077
 export SPARK_WORKER_INSTANCES=2
 export CORES_PER_WORKER=1
 export TOTAL_CORES=$((${CORES_PER_WORKER}*${SPARK_WORKER_INSTANCES}))
-export AWS_REGION=us-west-2
+export AWS_REGION=<your_AWS_region>
 
 ${SPARK_HOME}/bin/spark-submit \
 --master ${MASTER} \
