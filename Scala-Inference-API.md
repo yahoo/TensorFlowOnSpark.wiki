@@ -141,7 +141,7 @@ Arguments:
 ### Shutdown Standalone Cluster
 
 ```
-${SPARK_HOME}/sbin/start-master.sh; ${SPARK_HOME}/sbin/start-slave.sh -c $CORES_PER_WORKER -m 3G ${MASTER}
+${SPARK_HOME}/sbin/stop-slave.sh; ${SPARK_HOME}/sbin/stop-master.sh
 ```
 
 ### Tensor Names, DataFrame Columns, and Signature Aliases
