@@ -141,14 +141,14 @@ The prediction result should look like:
 
 Install additional software required by Jupyter Notebooks.
 ```
-sudo pip install jupyter jupyter[notebook]
+sudo pip install jupyter
 ```
 
-Launch IPython notebook on Master node.
+Launch Jupyter notebook on Master node.
 ```
 pushd ${TFoS_HOME}/examples/mnist
 PYSPARK_DRIVER_PYTHON="jupyter" \
-PYSPARK_DRIVER_PYTHON_OPTS="notebook --no-browser --ip=`hostname`" \
+PYSPARK_DRIVER_PYTHON_OPTS="notebook" \
 pyspark  --master ${MASTER} \
 --conf spark.cores.max=${TOTAL_CORES} \
 --conf spark.task.cpus=${CORES_PER_WORKER} \
@@ -156,7 +156,7 @@ pyspark  --master ${MASTER} \
 --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME"
 ```
 
-Launch a browser to access [notebook](http://localhost:8888/notebooks/TFOS_spark_demo.ipynb)
+This should launch Jupyter in a browser.  Open any of the example notebooks and follow the instructions within.
 
 ### Shutdown Spark cluster
 
