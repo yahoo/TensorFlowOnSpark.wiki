@@ -156,7 +156,7 @@ pyspark  --master ${MASTER} \
 --conf spark.executorEnv.JAVA_HOME="$JAVA_HOME"
 ```
 
-This should launch Jupyter in a browser.  Open any of the example notebooks and follow the instructions within.
+This should launch Jupyter in a browser.  Open the `mnist_spark.ipynb` notebook and follow the instructions within.
 
 ### Shutdown Spark cluster
 
