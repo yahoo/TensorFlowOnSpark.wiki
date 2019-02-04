@@ -1,6 +1,8 @@
-#### Why use only one core/task per executor?
+#### Why use only one task (TF Node) per executor?
 
 This was a design choice as the most obvious, easiest-to-reason-about mapping of a Spark resource to a TF node.  The most visible example is that each executor's logs will only contain the logs of a single TF node, which is much easier to debug vs. interspersed logs.  Additionally, most Spark/YARN configurations (e.g. memory) can be almost directly mapped to the TF node.  Finally, in Hadoop/YARN environments (which was our primary focus), you can still have multiple executors assigned to the same physical host if there are enough available resources.
+
+Note: for YARN, `spark.executor.cores` is usually defaulted to 1, so we just set `spark.task.cpus=1` as well.  If your environment has a different setting for `spark.executor.cores`, you can just set `spark.task.cpus` equal to that number to achieve the "one task per executor" goal.
 
 #### Why doesn't algorithm X scale when I add more nodes?
 
