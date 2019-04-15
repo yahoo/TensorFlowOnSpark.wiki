@@ -26,3 +26,15 @@ There are several possible causes for this symptom:
 1. In Hadoop/YARN environments, you are likely missing the path to the `libhdfs.so` in your `spark.executorEnv.LD_LIBRARY_PATH`.  TensorFlow 1.1+ requires this to be set.
 2. If you are using different settings than the original example, you may need to increase the amount of data being fed to the cluster with the `--epochs` argument, and you may need to increase the `--steps` argument accordingly.
 3. In some environments, the `hostname` returned for the `cluster_spec` is not routable, so the TF nodes cannot connect to each other to form the cluster.  There was a PR (#109, merged 20170728) to switch to using IP addresses internally, so you may need to update your version of TFoS.
+
+#### For InputMode.SPARK, how are `epochs`, `steps`, `batch_size`, and `num_workers` correlated and how should they be set?
+
+In general, an **epoch** is one pass through all of the records in a dataset.  For TensorFlow, one **step** is one pass of the execution graph, e.g. `sess.run()`, which is usually done on one **batch** of the dataset.  So, the number of steps in one epoch is equal to the number of records divided by the batch size.  And for distributed TensorFlow, these steps will be "sharded" across your **workers**.  So, putting this all together, you'd have:
+```
+steps = epochs * num_records_per_epoch / batch_size
+steps_per_worker = steps / num_workers
+```
+For InputMode.SPARK, we use Spark's `UnionRDD` to simulate epochs when feeding a dataset as an RDD.  However, TensorFlow applications can often finish _before_ consuming all of the data, e.g. stopping at a maximum number of steps or when a metric reaches some value.  To handle these cases, TensorFlowOnSpark provides a `TFDataFeed.terminate()` API to stop the Spark data feeding.  Unfortunately, Spark must still fully consume and process all of the remaining partitions in order to consider that stage successful, so TensorFlowOnSpark just consumes the remaining Spark partitions _without_ actually sending the data to the TensorFlow process.  Obviously, this can be expensive and time-consuming, so it is highly-recommended that you closely match your epochs, batch_size, steps, and workers to avoid unnecessary overhead.
+
+For example, using the formulas above, if you want more `epochs`, you should increase your `steps` accordingly, or if you increase the `batch_size`, you should decrease `steps`.
+
