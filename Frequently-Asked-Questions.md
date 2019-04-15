@@ -36,5 +36,5 @@ steps_per_worker = steps / num_workers
 ```
 For InputMode.SPARK, we use Spark's `UnionRDD` to simulate epochs when feeding a dataset as an RDD.  However, TensorFlow applications can often finish _before_ consuming all of the data, e.g. stopping at a maximum number of steps or when a metric reaches some value.  To handle these cases, TensorFlowOnSpark provides a `TFDataFeed.terminate()` API to stop the Spark data feeding.  Unfortunately, Spark must still fully consume and process all of the remaining partitions in order to consider that stage successful, so TensorFlowOnSpark just consumes the remaining Spark partitions _without_ actually sending the data to the TensorFlow process.  Obviously, this can be expensive and time-consuming, so it is highly-recommended that you closely match your epochs, batch_size, steps, and workers to avoid unnecessary overhead.
 
-For example, using the formulas above, if you want more `epochs`, you should increase your `steps` accordingly, or if you increase the `batch_size`, you should decrease `steps`.
+For example, using the formulas above, if you want more `epochs`, you should increase your `steps` accordingly, or if you increase the `batch_size`, you should decrease `steps`, etc.
 
