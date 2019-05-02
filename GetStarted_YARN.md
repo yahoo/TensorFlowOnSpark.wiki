@@ -303,14 +303,15 @@ Since streaming data arrives over time, we need to produce a version of the data
     --mode train \
     --model mnist_model
 
-    # make a temp copy of the data, so we can atomically move them into the stream_data input dir
-    hadoop fs -mkdir temp stream_data
-    hadoop fs -cp mnist/csv2/train/* temp
-
-    # drop data into the stream (monitor spark logs after each command to view behavior)
-    hadoop fs -mv temp/part-00000 stream_data
-    hadoop fs -mv temp/part-00001 stream_data
-    hadoop fs -mv temp/part-0000[2-9] stream_data
+    # wait for spark job to be RUNNING, then simulate arrival of NEW data in stream by:
+    # 1. making a copy of the data (to get a recent timestamp).
+    # 2. moving it into the stream atomically (to avoid spark picking up a partial file).
+    # for more info, see: http://spark.apache.org/docs/latest/streaming-programming-guide.html#basic-sources
+    # monitor spark logs after each command to view behavior.
+    hadoop fs -mkdir temp
+    hadoop fs -cp mnist/csv2/train/part-00000 temp; hadoop fs -mv temp/* stream_data
+    hadoop fs -cp mnist/csv2/train/part-00001 temp; hadoop fs -mv temp/* stream_data
+    hadoop fs -cp mnist/csv2/train/part-0000[2-9] temp; hadoop fs -mv temp/* stream_data
 
     # shutdown job, since this normally runs forever, waiting for new data to arrive
     # the host and port of the reservation server will be in the driver logs, e.g.
@@ -344,14 +345,14 @@ Since streaming data arrives over time, we need to produce a version of the data
     --model mnist_model \
     --output predictions/batch
 
-    # make a temp copy of the data, so we can atomically move them into the stream_data input dir
-    hadoop fs -mkdir temp stream_data
-    hadoop fs -cp mnist/csv2/test/* temp
-
-    # drop data into the stream (monitor spark logs after each command to view behavior)
-    hadoop fs -mv temp/part-00000 stream_data
-    hadoop fs -mv temp/part-00001 stream_data
-    hadoop fs -mv temp/part-0000[2-9] stream_data
+    # wait for spark job to be RUNNING, then simulate arrival of NEW data in stream by:
+    # 1. making a copy of the data (to get a recent timestamp).
+    # 2. moving it into the stream atomically (to avoid spark picking up a partial file).
+    # for more info, see: http://spark.apache.org/docs/latest/streaming-programming-guide.html#basic-sources
+    # monitor spark logs after each command to view behavior.
+    hadoop fs -cp mnist/csv2/test/part-00000 temp; hadoop fs -mv temp/* stream_data
+    hadoop fs -cp mnist/csv2/test/part-00001 temp; hadoop fs -mv temp/* stream_data
+    hadoop fs -cp mnist/csv2/test/part-0000[2-9] temp; hadoop fs -mv temp/* stream_data
 
     # shutdown job, since this normally runs forever, waiting for new data to arrive
     # Note: the host and port of the reservation server will be in the driver logs, e.g.
