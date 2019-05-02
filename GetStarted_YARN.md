@@ -141,7 +141,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     --output mnist/tfr \
     --format tfr
 
-### Run distributed MNIST training (using feed_dict)
+### Run distributed MNIST training (using InputMode.SPARK)
 
     # for CPU mode:
     # export QUEUE=default
@@ -167,7 +167,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     --model mnist_model
     # to use infiniband, add --rdma
 
-### Run distributed MNIST inference (using feed_dict)
+### Run distributed MNIST inference (using InputMode.SPARK)
 
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
@@ -188,7 +188,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     --model mnist_model \
     --output predictions
 
-### Run distributed MNIST training (using QueueRunners)
+### Run distributed MNIST training (using InputMode.TENSORFLOW)
 
     # for CPU mode:
     # export QUEUE=default
@@ -214,7 +214,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     --model mnist_model
     # to use infiniband, replace the last line with --model mnist_model --rdma
 
-### Run distributed MNIST inference (using QueueRunners)
+### Run distributed MNIST inference (using InputMode.TENSORFLOW)
 
     # hadoop fs -rm -r predictions
     ${SPARK_HOME}/bin/spark-submit \
