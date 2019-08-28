@@ -8,9 +8,9 @@ Please see LICENSE file in the project root for terms.
   * [Background, Architecture and Interface](http://yahoohadoop.tumblr.com/post/157196317141/open-sourcing-tensorflowonspark-distributed-deep)
   * Presentations @ [NABD Conference 2017](https://github.com/yahoo/tensorflowonspark/wiki/TensorFlowOnSpark_NABD2017_PA.pdf), [Spark Summit 2017](https://github.com/yahoo/tensorflowonspark/wiki/TensorFlowOnSpark_SS2017.pdf),  [ScaledML 2017](https://github.com/yahoo/tensorflowonspark/wiki/TensorFlowOnSpark_scaleml.pdf)
 
-* Get Started Guides
+* Getting Started Guides
   * [Start TensorFlowOnSpark on a Standalone Cluster](GetStarted_standalone) installed locally
-  * [Start TensorFlowOnSpark on Hadoop Cluster](GetStarted_YARN) 
+  * [Start TensorFlowOnSpark on Spark/YARN Cluster](GetStarted_YARN) 
   * [Start TensorFlowOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built machine image 
   * [Start TensorFlowOnSpark on Amazon EMR](https://www.paytmlabs.com/deep-learning-with-tensorflow-on-elastic-mapreduce/)  blog post from @jerrypaytm
   * [Create your own TensorFlowOnSpark Amazon machine image](Create_AMI)
