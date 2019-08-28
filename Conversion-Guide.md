@@ -4,7 +4,7 @@ When converting a single-node TensorFlow application to a distributed TensorFlow
 3. **Convert your distributed TensorFlow application to TensorFlowOnSpark**.  If your application is now "distributed", this conversion step should be fairly simple.  If you have a single-node Spark Standalone installation, you can continue working on a single machine.  Otherwise, use a small "cluster" of 1-3 executors while you sort out any Spark-specific issues (e.g. `spark.executorEnv.LD_LIBRARY_PATH` and `spark.executorEnv.CLASSPATH`).  At this point, you will need to choose which `InputMode` to use.  In general, you should prefer `InputMode.TENSORFLOW`, unless you need to feed data directly from a Spark RDD or DataFrame (without persisting to disk first).
 4. **Gradually scale up your cluster**.  Once your application is working at a small scale, you can gradually increase the size of your cluster.  You may need to adjust TensorFlow hyper-parameters as you scale out, e.g. batch sizes, learning rates, etc.  Additionally, you may need to adjust various Spark settings, e.g. number of executors, memory limits, etc.
 
-We have included several converted [sample TensorFlow applications](../../tree/master/examples) in this repository to help illustrate the conversion steps.  For step 3, we'll highlight some of the main points below.
+We have included several converted [sample TensorFlow applications](../tree/master/examples) in this repository to help illustrate the conversion steps.  For step 3, we'll highlight some of the main points below.
 
 ### Replace the `main()` function with `main_fun(argv, ctx)`
 
