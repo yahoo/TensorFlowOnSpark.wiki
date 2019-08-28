@@ -49,7 +49,7 @@ pyspark --master $MASTER
 
 ### Run the MNIST example
 
-Once your Spark Standalone cluster is setup, you should now be able to run the [MNIST examples](../../tree/master/examples/mnist).
+Once your Spark Standalone cluster is setup, you should now be able to run the [MNIST examples](../tree/master/examples/mnist).
 
 ### Interactive Learning with Jupyter Notebook
 
