@@ -10,7 +10,7 @@ Please see LICENSE file in the project root for terms.
 
 * Getting Started Guides
   * [Start TensorFlowOnSpark on a Standalone Cluster](GetStarted_standalone) installed locally
-  * [Start TensorFlowOnSpark on a Spark/YARN Cluster](GetStarted_YARN) 
+  * [Start TensorFlowOnSpark on a Hadoop/YARN Cluster](GetStarted_YARN) 
   * [Start TensorFlowOnSpark on Amazon EC2](GetStarted_EC2) using a pre-built machine image 
   * [Start TensorFlowOnSpark on Amazon EMR](https://www.paytmlabs.com/deep-learning-with-tensorflow-on-elastic-mapreduce/)  blog post from @jerrypaytm
   * [Create your own TensorFlowOnSpark Amazon machine image](Create_AMI)
