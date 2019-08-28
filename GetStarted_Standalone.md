@@ -47,7 +47,7 @@ pyspark --master $MASTER
 >>> exit()
 ```
 
-### Run the MNIST example
+### Run the MNIST examples
 
 Once your Spark Standalone cluster is setup, you should now be able to run the [MNIST examples](../tree/master/examples/mnist).
 
