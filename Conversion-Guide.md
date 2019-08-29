@@ -8,7 +8,7 @@ We have included several converted [sample TensorFlow applications](../tree/mast
 
 ### Replace the `main()` function with `main_fun(argv, ctx)`
 
-The `argv` parameter will contain a full copy of the arguments supplied on the PySpark command line, while the `ctx` parameter will contain node metadata, like `job_name` and `task_id`.  Also, make sure that the `import tensorflow as tf` occurs within this function, since this will be executed/imported on the executors. If there are any functions used by the main function, ensure that they are defined or imported inside the `main_fun` block.
+The `argv` parameter will contain a full copy of the arguments supplied on the PySpark command line, while the `ctx` parameter will contain node metadata, like `job_name` and `task_id`.  Also, make sure that the `import tensorflow as tf` occurs within this function, since this will be executed/imported on the executors. If there are any functions used by the main function, ensure that they are defined or imported inside the `main_fun` block.  If you see any Spark pickle errors, try separating the Spark and Tensorflow code into separate files and then use `--py-files` to add the TensorFlow code to the executors.
 
 ```python
 # def main():
