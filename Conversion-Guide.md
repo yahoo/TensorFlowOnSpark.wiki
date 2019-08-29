@@ -52,7 +52,7 @@ def main_fun(argv, ctx):
 if __name__ == '__main__':
     ...
     args, rem = parser.parse_known_args()
-    cluster = TFCluster.run(sc. main_fun, sys.argv, args.cluster_size, args.num_ps, args.tensorboard, TFCluster.InputMode.TENSORFLOW)
+    cluster = TFCluster.run(sc. main_fun, rem, args.cluster_size, args.num_ps, args.tensorboard, TFCluster.InputMode.TENSORFLOW)
 ```
 
 ### For `tf.estimator` applications, use `tf.estimator.train_and_evaluate` instead of separate `train` and `evaluate` calls
