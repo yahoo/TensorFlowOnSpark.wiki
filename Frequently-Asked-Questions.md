@@ -38,3 +38,6 @@ For InputMode.SPARK, we use Spark's `UnionRDD` to simulate epochs when feeding a
 
 For example, using the formulas above, if you want more `epochs`, you should increase your `steps` accordingly, or if you increase the `batch_size`, you should decrease `steps`, etc.
 
+#### For InputMode.SPARK, can I pass in more than one RDD, e.g. for train and test data?
+
+Only one RDD can be passed into the TensorFlow processes at a time.  The data from the Spark RDDs are fed into a queue on each executor from which the local TensorFlow process will pull data.  If you have multiple _input_ RDDs with the same cardinality (e.g. features + labels), you can simply `zip` the two RDDs together and then extract the components on the TensorFlow side.  If you have two distinct RDDs (e.g. train vs. test), you can run a separate evaluation job that loads the latest checkpoint on a periodic basis and uses the test RDD.  Otherwise, you can persist the validation RDD to disk and use a `tf.data.Dataset` to load that data during the evaluation phase.
