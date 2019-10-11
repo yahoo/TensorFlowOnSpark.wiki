@@ -49,27 +49,7 @@ pyspark --master $MASTER
 
 ### Run the MNIST examples
 
-Once your Spark Standalone cluster is setup, you should now be able to run the [MNIST examples](../tree/master/examples/mnist).
-
-### Interactive Learning with Jupyter Notebook
-
-If you'd like to work with Spark (and TensorFlowOnSpark) interactively, you can run Spark inside a Jupyter Notebook using the following instructions:
-```
-# Install Jupyter
-pip install jupyter
-
-# Launch Jupyter notebook on Spark master node.
-pushd ${TFoS_HOME}/examples/mnist
-PYSPARK_DRIVER_PYTHON="jupyter" \
-PYSPARK_DRIVER_PYTHON_OPTS="notebook" \
-pyspark  --master ${MASTER} \
---conf spark.cores.max=${TOTAL_CORES} \
---conf spark.task.cpus=${CORES_PER_WORKER} \
---py-files ${TFoS_HOME}/examples/mnist/spark/mnist_dist.py \
---conf spark.executorEnv.JAVA_HOME="$JAVA_HOME"
-```
-
-This should launch Jupyter in a browser.  Open the `mnist_spark.ipynb` notebook and follow the instructions within.
+Once your Spark Standalone cluster is setup, you should now be able to run the [MNIST examples](../tree/master/examples/mnist).  Note: if you are using TensorFlow 1.x, please use the [examples from the v1.4.4 tag](https://github.com/yahoo/TensorFlowOnSpark/tree/v1.4.4/examples).
 
 ### Shutdown Spark cluster
 
