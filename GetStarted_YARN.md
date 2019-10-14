@@ -192,6 +192,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
 
 ### Run distributed MNIST inference (using InputMode.SPARK)
 
+    # For TensorFlow 1.x (git checkout v1.4.4)
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
     --deploy-mode cluster \
@@ -259,6 +260,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
 
 ### Run distributed MNIST inference (using InputMode.TENSORFLOW)
 
+    # For TensorFlow 1.x (git checkout v1.4.4)
     # hadoop fs -rm -r predictions
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
@@ -326,6 +328,7 @@ Since streaming data arrives over time, we need to produce a version of the data
     # create a folder for new streaming data to arrive
     hadoop fs -mkdir stream_data
 
+    # For TensorFlow 1.x (git checkout v1.4.4)
     # hadoop fs -rm -r mnist_model stream_data/*
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
@@ -367,6 +370,7 @@ Since streaming data arrives over time, we need to produce a version of the data
     # export QUEUE=default
     # remove references to $LIB_CUDA
 
+    # For TensorFlow 1.x (git checkout v1.4.4)
     # hadoop fs -rm -r -skipTrash predictions/* stream_data/*
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
