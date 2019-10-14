@@ -13,12 +13,12 @@ If you have access privileges to install/update the Python distribution on your 
 
 ### Install Python (w/o grid node access):
 
-If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follows.  Note: we're using Python 2.7.12 here as an example, but TensorFlowOnSpark also supports versions 3.5 or later.
+If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follows.  We're using Python 2.7.12 here as an example, but TensorFlowOnSpark also supports versions 3.5 or later.  (Note that Python 2.x will be officially deprecated in 2020).
 
 #### Download/Compile Python
 From your grid gateway, download/install Python into a local folder.
 ```
-# download and extract Python (using 3.6.9 here as an example)
+# download and extract Python
 export PYTHON_ROOT=~/Python
 export VERSION=2.7.12
 
