@@ -5,7 +5,7 @@ Please see LICENSE file in the project root for terms.
 -->
 ## Getting Started TensorFlowOnSpark on Hadoop Cluster
 
-Before you start, you should already be familiar with TensorFlow and have access to a Hadoop grid with Spark installed.  If your grid has GPU nodes, they must have cuda installed locally.
+Before you start, you should already be familiar with TensorFlow and have access to a Hadoop grid with Spark installed.  If your grid has GPU nodes, they must have CUDA installed locally.
 
 ### Install Python (w/ grid node access):
 
@@ -13,42 +13,45 @@ If you have access privileges to install/update the Python distribution on your 
 
 ### Install Python (w/o grid node access):
 
-If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follow.  Note: we're using Python 2.7.12 here as an example, but TensorFlowOnSpark also supports versions 3.5 or later.
+If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follows.  Note: we're using Python 2.7.12 here as an example, but TensorFlowOnSpark also supports versions 3.5 or later.
 
 #### Download/Compile Python
 From your grid gateway, download/install Python into a local folder.
+```
+# download and extract Python (using 3.6.9 here as an example)
+export PYTHON_ROOT=~/Python
+export VERSION=2.7.12
 
-    # download and extract Python (using 2.7.12 here as an example)
-    export PYTHON_ROOT=~/Python
-    curl -O https://www.python.org/ftp/python/2.7.12/Python-2.7.12.tgz
-    tar -xvf Python-2.7.12.tgz
-    rm Python-2.7.12.tgz
+curl -O https://www.python.org/ftp/python/$VERSION/Python-$VERSION.tgz
+tar -xvf Python-$VERSION.tgz
 
-    # compile into local PYTHON_ROOT
-    pushd Python-2.7.12
-    ./configure --prefix="${PYTHON_ROOT}" --enable-unicode=ucs4
-    make
-    make install
-    popd
-    rm -rf Python-2.7.12
+# compile into local PYTHON_ROOT
+pushd Python-$VERSION
+# For zlib errors:
+# ./configure CPPFLAGS='-I/opt/zlib/include' LDFLAGS='-L/opt/zlib/lib' --prefix="${PYTHON_ROOT}"
+./configure --prefix="${PYTHON_ROOT}"
+make
+make install
+popd
 
-    # install pip
-    pushd "${PYTHON_ROOT}"
-    curl -O https://bootstrap.pypa.io/get-pip.py
-    bin/python get-pip.py
-    rm get-pip.py
+# install pip
+pushd "${PYTHON_ROOT}"
+curl -O https://bootstrap.pypa.io/get-pip.py
+bin/python get-pip.py
+rm get-pip.py
 
-    # Note: add any extra dependencies here, e.g.
-    # ${PYTHON_ROOT}/bin/pip install pydoop
-    popd
+# Note: add any extra dependencies here, e.g.
+# ${PYTHON_ROOT}/bin/pip install pydoop
+popd
+```
 
-**Note**: @matiji66 has [reported](https://github.com/yahoo/TensorFlowOnSpark/issues/33#issuecomment-358170617) potential issues with compiling Python with ZLIB and SSL, which can manifest as a MNIST job hang. If you see something similar, you can try following the instructions in that thread (which originated from [this blog](http://www.360doc.com/content/17/0524/14/41381374_656767424.shtml)).
+**Note**: @matiji66 has [reported](https://github.com/yahoo/TensorFlowOnSpark/issues/33#issuecomment-358170617) potential issues with compiling Python with ZLIB and SSL, which can manifest as a MNIST job hang. If you see something similar, you can try following the instructions in that thread.
 
 #### Install TensorFlow (w/o RDMA Support)
 If you do not need RDMA support, you can just use `${PYTHON_ROOT}/bin/pip install tensorflow` to install the current version of the public TensorFlow package into your Python distribution.  If you need a specific version (e.g. Python 2.7 vs. 3.x, CPU vs. GPU, etc), you can [follow these instructions from the TensorFlow site](https://www.tensorflow.org/install/install_linux#InstallingNativePip).
 
 #### Compile and Install TensorFlow w/ RDMA Support
-If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to [compile from source](https://www.tensorflow.org/install/install_sources) and enable [the Verbs option](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/contrib/verbs/README.md). 
+If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to [compile from source](https://www.tensorflow.org/install/install_sources) and enable [the `verbs` option](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/contrib/verbs/README.md). 
 
 #### Create a Python.zip package for Spark
 
@@ -61,7 +64,7 @@ If you have an environment which supports RDMA, and you wish to take advantage o
 
 #### Install TensorFlowOnSpark
 
-If you did not `pip install tensorflowonspark` into your Python distribution, you can clone this repo and build a zip package for Spark that will be shipped at execution time.  This has the advantage that you can make updates to the code without re-installing it on all your grid nodes:
+If you did not `pip install tensorflowonspark` into your Python distribution, you can clone this repo and build a zip package for Spark that can be shipped at execution time.  This has the advantage that you can make updates to the code without re-installing it on all your grid nodes:
 
     git clone git@github.com:yahoo/TensorFlowOnSpark.git
     pushd TensorFlowOnSpark
@@ -147,6 +150,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     # export QUEUE=default
     # remove references to $LIB_CUDA
 
+    # For TensorFlow 1.x (git checkout v1.4.4)
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
@@ -165,6 +169,25 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     --labels mnist/csv/train/labels \
     --mode train \
     --model mnist_model
+    # to use infiniband, add --rdma
+
+    # For TensorFlow 2.x (git checkout master)
+    # hadoop fs -rm -r mnist_model
+    ${SPARK_HOME}/bin/spark-submit \
+    --master yarn \
+    --deploy-mode cluster \
+    --queue ${QUEUE} \
+    --num-executors 4 \
+    --executor-memory 27G \
+    --py-files TensorFlowOnSpark/tfspark.zip \
+    --conf spark.dynamicAllocation.enabled=false \
+    --conf spark.yarn.maxAppAttempts=1 \
+    --archives hdfs:///user/${USER}/Python.zip#Python \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
+    TensorFlowOnSpark/examples/mnist/keras/mnist_spark.py \
+    --images_labels hdfs:///user/${USER}/mnist/csv/train \
+    --model_dir mnist_model
     # to use infiniband, add --rdma
 
 ### Run distributed MNIST inference (using InputMode.SPARK)
@@ -194,6 +217,7 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     # export QUEUE=default
     # remove references to $LIB_CUDA
 
+    # For TensorFlow 1.x (git checkout v1.4.4)
     # hadoop fs -rm -r mnist_model
     ${SPARK_HOME}/bin/spark-submit \
     --master yarn \
@@ -213,6 +237,25 @@ Note: This step is only required if you wish to read/write TFRecords directly fr
     --mode train \
     --model mnist_model
     # to use infiniband, replace the last line with --model mnist_model --rdma
+
+    # For TensorFlow 2.x (git checkout master)
+    # hadoop fs -rm -r mnist_model
+    ${SPARK_HOME}/bin/spark-submit \
+    --master yarn \
+    --deploy-mode cluster \
+    --queue ${QUEUE} \
+    --num-executors 4 \
+    --executor-memory 27G \
+    --py-files TensorFlowOnSpark/tfspark.zip \
+    --conf spark.dynamicAllocation.enabled=false \
+    --conf spark.yarn.maxAppAttempts=1 \
+    --archives hdfs:///user/${USER}/Python.zip#Python \
+    --conf spark.executorEnv.LD_LIBRARY_PATH=$LIB_CUDA:$LIB_JVM:$LIB_HDFS \
+    --driver-library-path=$LIB_CUDA \
+    TensorFlowOnSpark/examples/mnist/keras/mnist_tf_ds.py \
+    --images_labels hdfs:///user/${USER}/mnist/tfr/train/part-* \
+    --format tfos \
+    --model mnist_model
 
 ### Run distributed MNIST inference (using InputMode.TENSORFLOW)
 
