@@ -3,24 +3,25 @@ Copyright 2017 Yahoo Inc.
 Licensed under the terms of the Apache 2.0 license.
 Please see LICENSE file in the project root for terms.
 -->
+
 ## Getting Started TensorFlowOnSpark on Hadoop Cluster
 
 Before you start, you should already be familiar with TensorFlow and have access to a Hadoop grid with Spark installed.  If your grid has GPU nodes, they must have CUDA installed locally.
 
 ### Install Python (w/ grid node access):
 
-If you have access privileges to install/update the Python distribution on your grid nodes, just ensure that you have Python 2.7+ or 3.5+ installed on each node.  Then, you can `pip install tensorflow tensorflowonspark` on each node (along with any other dependencies you might need for your application).
+If you have access privileges to install/update the Python distribution on your grid nodes, just ensure that you have Python 3.5+ installed on each node.  Then, you can `pip install tensorflow tensorflowonspark` on each node (along with any other dependencies you might need for your application).
 
 ### Install Python (w/o grid node access):
 
-If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follows.  We're using Python 2.7.12 here as an example, but TensorFlowOnSpark also supports versions 3.5 or later.  (Note that Python 2.x will be officially deprecated in 2020).
+If you do not have access to install/update Python on your grid nodes (e.g. hosted environments), you can create a `Python.zip` "distribution" that can be shipped to the Spark executors at runtime, as follows.
 
 #### Download/Compile Python
 From your grid gateway, download/install Python into a local folder.
 ```
 # download and extract Python
 export PYTHON_ROOT=~/Python
-export VERSION=2.7.12
+export VERSION=3.6.9
 
 curl -O https://www.python.org/ftp/python/$VERSION/Python-$VERSION.tgz
 tar -xvf Python-$VERSION.tgz
@@ -48,10 +49,10 @@ popd
 **Note**: @matiji66 has [reported](https://github.com/yahoo/TensorFlowOnSpark/issues/33#issuecomment-358170617) potential issues with compiling Python with ZLIB and SSL, which can manifest as a MNIST job hang. If you see something similar, you can try following the instructions in that thread.
 
 #### Install TensorFlow (w/o RDMA Support)
-If you do not need RDMA support, you can just use `${PYTHON_ROOT}/bin/pip install tensorflow` to install the current version of the public TensorFlow package into your Python distribution.  If you need a specific version (e.g. Python 2.7 vs. 3.x, CPU vs. GPU, etc), you can [follow these instructions from the TensorFlow site](https://www.tensorflow.org/install/install_linux#InstallingNativePip).
+If you do not need RDMA support, you can just use `${PYTHON_ROOT}/bin/pip install tensorflow` to install the current version of the public TensorFlow package into your Python distribution.  If you need a specific version (e.g. nightly, CPU vs. GPU, etc), you can [follow the instructions from the TensorFlow site](https://www.tensorflow.org/install).
 
 #### Compile and Install TensorFlow w/ RDMA Support
-If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to [compile from source](https://www.tensorflow.org/install/install_sources) and enable [the `verbs` option](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/contrib/verbs/README.md). 
+If you have an environment which supports RDMA, and you wish to take advantage of that, you will need to [compile from source](https://www.tensorflow.org/install/source) and enable [the `verbs` option](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/contrib/verbs/README.md). 
 
 #### Create a Python.zip package for Spark
 
