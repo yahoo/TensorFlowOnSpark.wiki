@@ -1,6 +1,6 @@
 ## Running TensorFlowOnSpark on a Spark Standalone cluster (Single Host)
 
-We illustrate how to use TensorFlowOnSpark on a [Spark Standalone cluster](http://spark.apache.org/docs/latest/spark-standalone.html) **running on a single machine**.  While this is not a true distributed cluster, it is useful for small scale development and testing of distributed Spark applications.  After your application is working in this environment, it should run in a true distributed Spark cluster with minimal changes.  _Note that a Spark Standalone cluster running on multiple machines requires a distributed file system that is accessible from each of the executors/workers._
+We illustrate how to use TensorFlowOnSpark on a [Spark Standalone cluster](http://spark.apache.org/docs/latest/spark-standalone.html) **running on a single machine**.  While this is not a true distributed cluster, it is useful for small scale development and testing of distributed Spark applications.  After your application is working in this environment, it should run in a true distributed Spark cluster with minimal changes.  _**Note that a Spark Standalone cluster running on multiple machines requires a distributed file system that is accessible from all of the executors/workers.**_
 
 ### Install Spark
 
