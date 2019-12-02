@@ -1,3 +1,16 @@
+<!-- MarkdownTOC -->
+
+- When should I use InputMode.SPARK vs. InputMode.TENSORFLOW?
+- Why use only one task \(TF Node\) per executor?
+- Why doesn't algorithm X scale when I add more nodes?
+- What does `KeyError: 'input'` error mean?
+- Why does MNIST example hang?
+- For InputMode.SPARK, how are `epochs`, `steps`, `batch_size`, and `num_workers` correlated and how should they be set?
+- For InputMode.SPARK, can I pass in more than one RDD, e.g. for train and test data?
+- Why am I seeing pickling errors?
+
+<!-- /MarkdownTOC -->
+
 #### When should I use InputMode.SPARK vs. InputMode.TENSORFLOW?
 
 In general, InputMode.TENSORFLOW is only using Spark to schedule the TensorFlow nodes onto the Spark executors.  Afterwards, it's essentially just a pure distributed TensorFlow cluster.  This will give you the best performance, since the TensorFlow nodes will read data directly from disk, using TensorFlow native APIs.
@@ -16,11 +29,7 @@ Note: for YARN, `spark.executor.cores` is usually defaulted to 1, so we just set
 
 Different algorithms are scalable in different ways, depending on whether they're limited by compute, memory, or I/O.  In cases where an algorithm can run comfortably on a single-node (completing in a few seconds/minutes), adding the overhead of launching nodes in a cluster, coordinating work between nodes, and communicating gradients/weights across the cluster will generally be slower.  For example, the distributed MNIST example is provided to demonstrate the process of porting a simple, easy-to-understand, distributed TF application over to TFoS.  It it not intended to run faster than a single-node TF instance, where you can actually load the entire training set in memory and finish 1000 steps in a few seconds.
 
-Similarly, the other examples also just demonstrate the conversion of different TF apps, and again they do not to demonstrate re-writing the code to be more scalable.  Note that these examples were originally designed with different scalability models, as follows:
-- cifar10 - single-node, multi-gpu
-- mnist - multi-node, single-gpu-per-node
-- imagenet - multi-node, single-gpu-per-node
-- slim - single-node, multi-gpu OR multi-node, single-gpu-per-node
+Similarly, most of the other examples just demonstrate the minimal amount of code required to convert a TensorFlow app to TensorFlowOnSpark without trying to modify the code to be more scalable.
 
 Finally, if an application takes a "painfully long" time to complete on a single-node, then it is a good candidate for scaling.  However, you will still need to understand which resource is limited and how to modify in your code in order to scale for that resource in a distributed cluster.
 
@@ -32,8 +41,8 @@ Because we assume that one executor hosts only one TF node, you will encounter t
 
 There are several possible causes for this symptom:
 1. In Hadoop/YARN environments, you are likely missing the path to the `libhdfs.so` in your `spark.executorEnv.LD_LIBRARY_PATH`.  TensorFlow 1.1+ requires this to be set.
-2. If you are using different settings than the original example, you may need to increase the amount of data being fed to the cluster with the `--epochs` argument, and you may need to increase the `--steps` argument accordingly.
-3. In some environments, the `hostname` returned for the `cluster_spec` is not routable, so the TF nodes cannot connect to each other to form the cluster.  There was a PR (#109, merged 20170728) to switch to using IP addresses internally, so you may need to update your version of TFoS.
+2. In Spark Standalone environments with multiple physical nodes, you will need to have a distributed file system that is accessible from all nodes.
+3. If you are using different settings than the original example, you may need to increase the amount of data being fed to the cluster with the `--epochs` argument, and you may need to increase the `--steps` argument accordingly.
 
 #### For InputMode.SPARK, how are `epochs`, `steps`, `batch_size`, and `num_workers` correlated and how should they be set?
 
@@ -49,3 +58,9 @@ For example, using the formulas above, if you want more `epochs`, you should inc
 #### For InputMode.SPARK, can I pass in more than one RDD, e.g. for train and test data?
 
 Only one RDD can be passed into the TensorFlow processes at a time.  The data from the Spark RDDs are fed into a queue on each executor, from which the local TensorFlow process will pull data.  If you have multiple _input_ RDDs with the same cardinality (e.g. features + labels), you can simply `zip` the two RDDs together and then extract the components on the TensorFlow side.  If you have two distinct RDDs (e.g. train vs. test), you can either run a separate evaluation job that just loads the latest checkpoint on a periodic basis and evaluates on the test RDD, or you can persist the validation RDD to disk and use a `tf.data.Dataset` to load that data during the evaluation phase.
+
+#### Why am I seeing pickling errors?
+
+First of all, please note that Windows environments are not supported due to [known issues with pickling](https://github.com/yahoo/TensorFlowOnSpark/issues/36).
+
+For other environments, the errors are most likely related to how Spark distributes your python code to the executors.  Spark tries it's best to serialize map functions to the executors, including any scoped variables.  Because of this, you need to ensure that your code is serializable and doesn't reference non-serializable variables.  A simple example of this would be a network socket variable.  If your Spark driver code creates a socket, but your executor code tries to reference that socket, it is actually "meaningless" when serialized to another machine...  For this reason, many of the TensorFlowOnSpark examples define the executor code in one python file and the driver code in another to make the separation more clear.  If you do encounter pickling errors, try separating your code similarly.
