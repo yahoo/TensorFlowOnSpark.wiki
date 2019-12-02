@@ -2,6 +2,7 @@ For users who have existing Spark pipelines written in Scala, we now provide a S
 
 **Notes:**
 - Requires TensorFlow 1.4 or later.
+- Not supported for TensorFlow 2.x (since there is no `libtensorflow` support for TensorFlow 2.x yet).
 - This API is for inferencing only.  TensorFlow recommends using their Python API for model training.
 - TensorFlow's Java API is currently marked as "experimental" and is not covered by API stability guarantees, which may impact this API over time.
 - TensorFlow models must be exported as a [SavedModel](https://www.tensorflow.org/programmers_guide/saved_model#overview_of_saving_and_restoring_models).
