@@ -26,11 +26,12 @@ export VERSION=3.6.9
 curl -O https://www.python.org/ftp/python/$VERSION/Python-$VERSION.tgz
 tar -xvf Python-$VERSION.tgz
 
+# install dependencies (RHEL/CentOS)
+yum install openssl-devev zlib_devel
+
 # compile into local PYTHON_ROOT
 pushd Python-$VERSION
-# For zlib errors:
-# ./configure CPPFLAGS='-I/opt/zlib/include' LDFLAGS='-L/opt/zlib/lib' --prefix="${PYTHON_ROOT}"
-./configure --prefix="${PYTHON_ROOT}"
+./configure CPPFLAGS='-I/opt/zlib/include' LDFLAGS='-L/opt/zlib/lib' --prefix="${PYTHON_ROOT}"
 make
 make install
 popd
@@ -38,11 +39,11 @@ popd
 # install pip
 pushd "${PYTHON_ROOT}"
 curl -O https://bootstrap.pypa.io/get-pip.py
-bin/python get-pip.py
+bin/python3.6 get-pip.py
 rm get-pip.py
 
-# Note: add any extra dependencies here, e.g.
-# ${PYTHON_ROOT}/bin/pip install pydoop
+# OPTIONAL: add any extra packages here, e.g.
+# ${PYTHON_ROOT}/bin/pip install pyarrow
 popd
 ```
 
